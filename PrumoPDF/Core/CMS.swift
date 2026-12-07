@@ -98,6 +98,23 @@ enum DER {
     static let null: [UInt8] = [0x05, 0x00]
 }
 
+extension X509Certificate {
+    /// Número de série em hexadecimal maiúsculo (como no visualizador de certificados do Windows e no Adobe), sem
+    /// o zero de sinal do DER e com número par de algarismos. O mesmo do Prumo para Windows.
+    var serialHex: String {
+        guard let node = try? DER.read(serialTLV, at: 0) else { return "" }
+        var bytes = Array(serialTLV[node.content])
+        while bytes.count > 1, bytes[0] == 0 { bytes.removeFirst() }
+        return bytes.map { String(format: "%02X", $0) }.joined()
+    }
+
+    /// Certificado da ICP-Brasil: a cadeia da ICP-Brasil põe "ICP-Brasil" na organização (O) do titular e do emissor.
+    var isICPBrasil: Bool {
+        let text = (String(bytes: subjectTLV + issuerTLV, encoding: .isoLatin1) ?? "").lowercased()
+        return text.contains("icp-brasil")
+    }
+}
+
 /// Certificado X.509: o que a assinatura e a tela precisam (titular, emissor, validade, número de série).
 struct X509Certificate {
     let der: [UInt8]

@@ -23,6 +23,7 @@ struct DocMeta: Codable, Hashable {
     var added: Date?
     var locked: Bool?                // PDF protegido por senha
     var signed: Int?                 // quantas assinaturas digitais o PDF tem
+    var stampSpot: [Double]?         // [página, x, y] do carimbo da assinatura, padrão deste documento
 
     init(id: String = UUID().uuidString, path: String, added: Date? = Date()) {
         self.id = id
@@ -51,6 +52,7 @@ struct DocMeta: Codable, Hashable {
         added = try c.decodeIfPresent(Date.self, forKey: .added)
         locked = try c.decodeIfPresent(Bool.self, forKey: .locked)
         signed = try? c.decodeIfPresent(Int.self, forKey: .signed)
+        stampSpot = try? c.decodeIfPresent([Double].self, forKey: .stampSpot)
     }
 
     var isSigned: Bool { (signed ?? 0) > 0 }
@@ -831,6 +833,10 @@ final class Library: ObservableObject {
     }
 
     /// Depois de assinar: o PDF passa a ter `count` assinaturas (sem esperar a próxima análise).
+    func setStampSpot(_ id: String, _ value: [Double]?) {
+        updateMeta(id) { $0.stampSpot = value }
+    }
+
     func markSigned(_ id: String, count: Int) {
         updateMeta(id) { $0.signed = count > 0 ? count : nil }
         if let i = items.firstIndex(where: { $0.id == id }), let m = metas[id] { items[i].meta = m }

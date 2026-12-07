@@ -1,3 +1,4 @@
+import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,6 +13,12 @@ struct SignSheet: View {
     @State private var stamp = UserDefaults.standard.object(forKey: "signStamp") as? Bool ?? true
     @State private var page = SignOptions.Page(rawValue: UserDefaults.standard.string(forKey: "signPage") ?? "") ?? .last
     @State private var position = SignOptions.Position(rawValue: UserDefaults.standard.string(forKey: "signPosition") ?? "") ?? .bottomLeft
+    @State private var stampPage: StampPage?
+    @State private var pageImage: UIImage?
+    @State private var spot = CGPoint.zero
+    @State private var pageNumber = 1
+    @State private var remember = false
+    @State private var askOverlap = false
     @State private var reason = ""
     @State private var level = ProtectionLevel.saved
     @State private var why = ProtectionLevel.Why.standard
@@ -51,15 +58,28 @@ struct SignSheet: View {
                 levelSection
                 Section("Carimbo na página") {
                     Toggle("Mostrar a assinatura na página", isOn: $stamp)
-                    if stamp {
-                        Picker("Página", selection: $page) {
-                            ForEach(SignOptions.Page.allCases) { Text($0.label).tag($0) }
+                    if stamp, let sp = stampPage {
+                        Stepper(value: $pageNumber, in: 1...max(1, sp.count)) {
+                            Text(LF("Página {} de {}", pageNumber, sp.count))
                         }
-                        Picker("Posição", selection: $position) {
-                            ForEach(SignOptions.Position.allCases) { Text($0.label).tag($0) }
+                        StampPlacementView(page: sp, image: pageImage, spot: $spot, lines: previewLines)
+                            .frame(height: 380)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+                        Text("Arraste o carimbo até o lugar em que ele deve ficar. Depois de assinado, ele não pode mais ser movido.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.secondaryText)
+                        if PDFSigner.overlaps(sp, spot) {
+                            Text("O carimbo está em cima de outra assinatura. Arraste para um lugar livre.")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(Theme.red)
                         }
+                        Toggle("Usar esta posição como padrão neste documento", isOn: $remember)
+                        Text("As próximas assinaturas deste documento começam nesta página e nesta posição (dá para mudar a página e arrastar de novo). Se já houver um carimbo no lugar, o próximo fica logo acima ou abaixo dele.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
+                .onChange(of: pageNumber) { _, n in loadPage(n - 1, keep: spot) }
                 Section("Motivo (opcional)") {
                     TextField("Ex.: Sou o autor deste documento", text: $reason)
                 }
@@ -74,6 +94,12 @@ struct SignSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } } }
             .modifier(CertificateImportModifier(importer: importer) { reload(select: $0) })
+            .alert("Carimbo em cima de outra assinatura", isPresented: $askOverlap) {
+                Button("Voltar", role: .cancel) {}
+                Button("Assinar assim mesmo", role: .destructive) { checkLevel() }
+            } message: {
+                Text("O carimbo vai ficar em cima do carimbo de outra assinatura, e os dois vão ficar difíceis de ler. Depois de assinado, ele não pode mais ser movido.")
+            }
             .alert("Nível 1 em PDF com vários campos de assinatura?", isPresented: $askLevelOne) {
                 Button("Voltar", role: .cancel) {}
                 Button("Assinar no nível 1", role: .destructive) { start() }
@@ -82,7 +108,35 @@ struct SignSheet: View {
             }
         }
         .interactiveDismissDisabled(working)
-        .onAppear { reload(select: nil); loadLevel() }
+        .onAppear { reload(select: nil); loadLevel(); loadFirstPage() }
+    }
+
+    /// Linhas do carimbo com o certificado escolhido e a hora de agora (a hora de verdade é a da assinatura).
+    private var previewLines: (size: CGFloat, lead: CGFloat, lines: [String]) {
+        let c = cert?.certificate
+        return PDFSigner.stampLayout(name: cert?.name ?? "", dateText: PDFSigner.stampDateText(Date()),
+                                     serial: c?.serialHex ?? "", icp: c?.isICPBrasil ?? false)
+    }
+
+    /// Primeira vez: a página e a posição padrão deste documento, se houver; senão, a página dos Ajustes
+    /// (primeira ou última) e o canto padrão, afastado dos carimbos que já estão na página.
+    private func loadFirstPage() {
+        let saved = item.meta.documentStampSpot
+        remember = saved != nil
+        guard let data = try? Data(contentsOf: item.url),
+              let count = PDFDocument(data: data)?.pageCount, count > 0 else { return }
+        let index = saved?.page ?? (page == .first ? 0 : count - 1)
+        loadPage(index, keep: saved?.spot, data: data)
+    }
+
+    private func loadPage(_ index: Int, keep: CGPoint?, data: Data? = nil) {
+        guard let data = data ?? (try? Data(contentsOf: item.url)),
+              let sp = PDFSigner.stampPage(data, index: index) else { stampPage = nil; return }
+        spot = PDFSigner.suggestSpot(sp, spot: keep, position: position)
+        stampPage = sp
+        if pageNumber != sp.index + 1 { pageNumber = sp.index + 1 }
+        let target = CGSize(width: 700, height: 700 * max(sp.size.height, 1) / max(sp.size.width, 1))
+        pageImage = PDFDocument(data: data)?.page(at: sp.index)?.thumbnail(of: target, for: .cropBox)
     }
 
     private var fieldCount: Int {
@@ -142,6 +196,14 @@ struct SignSheet: View {
     }
 
     private func sign() {
+        if stamp, let sp = stampPage, PDFSigner.overlaps(sp, spot) {
+            askOverlap = true
+        } else {
+            checkLevel()
+        }
+    }
+
+    private func checkLevel() {
         if why != .signed, fieldCount > 1, level == .noChanges {
             askLevelOne = true
         } else {
@@ -152,9 +214,14 @@ struct SignSheet: View {
     private func start() {
         guard let c = cert else { return }
         UserDefaults.standard.set(stamp, forKey: "signStamp")
-        UserDefaults.standard.set(page.rawValue, forKey: "signPage")
-        UserDefaults.standard.set(position.rawValue, forKey: "signPosition")
+        if stamp, let sp = stampPage, sp.count > 1, sp.index == 0 || sp.index == sp.count - 1 {
+            UserDefaults.standard.set(sp.index == 0 ? SignOptions.Page.first.rawValue : SignOptions.Page.last.rawValue,
+                                      forKey: "signPage")
+        }
+        let placed = stamp ? stampPage : nil
         let options = SignOptions(stamp: stamp, page: page, position: position,
+                                  pageIndex: placed?.index, spot: placed == nil ? nil : spot,
+                                  remember: placed != nil && remember,
                                   reason: reason.trimmingCharacters(in: .whitespaces),
                                   level: why == .signed ? .standard : level)
         working = true
@@ -171,6 +238,94 @@ struct SignSheet: View {
                 flow.show(error: error)
             }
         }
+    }
+}
+
+/// A página pequena, com o carimbo do tamanho real (na mesma escala) por cima. O carimbo é arrastado com o dedo;
+/// tocar num lugar da página leva o carimbo para lá. Os carimbos que já estão na página aparecem em cinza.
+struct StampPlacementView: View {
+    let page: StampPage
+    let image: UIImage?
+    @Binding var spot: CGPoint
+    let lines: (size: CGFloat, lead: CGFloat, lines: [String])
+    @State private var dragStart: CGPoint?
+
+    var body: some View {
+        GeometryReader { geo in
+            let scale = min(geo.size.width / max(page.size.width, 1), geo.size.height / max(page.size.height, 1))
+            let w = page.size.width * scale, h = page.size.height * scale
+            let origin = CGPoint(x: (geo.size.width - w) / 2, y: (geo.size.height - h) / 2)
+            let stampW = PDFSigner.stampSize.width * scale, stampH = PDFSigner.stampSize.height * scale
+            ZStack(alignment: .topLeading) {
+                Group {
+                    if let image {
+                        Image(uiImage: image).resizable().interpolation(.medium)
+                    } else {
+                        Color.white
+                    }
+                }
+                .frame(width: w, height: h)
+                .overlay(Rectangle().stroke(Color.black.opacity(0.25), lineWidth: 1))
+                .offset(x: origin.x, y: origin.y)
+                .onTapGesture(coordinateSpace: .named("placer")) { p in
+                    move(to: CGPoint(x: (p.x - origin.x - stampW / 2) / w, y: (p.y - origin.y - stampH / 2) / h))
+                }
+                ForEach(Array(page.others.enumerated()), id: \.offset) { _, r in
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.28))
+                        .overlay(Rectangle().stroke(Color.gray, style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+                        .frame(width: r.width * scale, height: r.height * scale)
+                        .offset(x: origin.x + r.minX * scale, y: origin.y + r.minY * scale)
+                        .allowsHitTesting(false)
+                }
+                stampBox(scale: scale)
+                    .frame(width: stampW, height: stampH)
+                    .offset(x: origin.x + spot.x * w, y: origin.y + spot.y * h)
+                    .gesture(DragGesture(minimumDistance: 0)
+                        .onChanged { v in
+                            let start = dragStart ?? spot
+                            if dragStart == nil { dragStart = spot }
+                            move(to: CGPoint(x: start.x + v.translation.width / w, y: start.y + v.translation.height / h))
+                        }
+                        .onEnded { _ in dragStart = nil })
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("Carimbo da assinatura"))
+                    .accessibilityHint(Text("Arraste o carimbo até o lugar em que ele deve ficar. Depois de assinado, ele não pode mais ser movido."))
+                    .accessibilityAdjustableAction { direction in
+                        switch direction {
+                        case .increment: move(to: CGPoint(x: spot.x, y: spot.y + 0.05))
+                        case .decrement: move(to: CGPoint(x: spot.x, y: spot.y - 0.05))
+                        @unknown default: break
+                        }
+                    }
+            }
+            .coordinateSpace(.named("placer"))
+        }
+    }
+
+    private func move(to p: CGPoint) {
+        spot = PDFSigner.clamp(page, p)
+    }
+
+    private func stampBox(scale: CGFloat) -> some View {
+        let pad = PDFSigner.stampPadX * scale
+        return ZStack(alignment: .leading) {
+            Rectangle().fill(Color.white.opacity(0.92))
+            Rectangle().stroke(Theme.blue, lineWidth: 1.5)
+            if lines.size * scale >= 3 {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(lines.lines.enumerated()), id: \.offset) { _, line in
+                        Text(verbatim: line)
+                            .font(.custom("Helvetica", fixedSize: lines.size * scale))
+                            .foregroundStyle(Color.black)
+                            .lineLimit(1)
+                            .frame(height: lines.lead * scale, alignment: .leading)
+                    }
+                }
+                .padding(.leading, pad)
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
 

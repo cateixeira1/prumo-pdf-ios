@@ -123,12 +123,14 @@
 "Arrastar, girar, excluir" = "Drag, rotate, delete";
 "Arraste a moldura azul na página ou digite as margens." = "Drag the blue frame on the page or type the margins.";
 "Arraste as bordas da moldura azul ou ajuste em milímetros." = "Drag the edges of the blue frame or adjust in millimeters.";
+"Arraste o carimbo até o lugar em que ele deve ficar. Depois de assinado, ele não pode mais ser movido." = "Drag the stamp to where it should go. Once signed, it can no longer be moved.";
 "Arraste para mudar a ordem" = "Drag to change the order";
 "Arraste sobre o texto para destacar." = "Drag over the text to highlight it.";
 "As margens deixam a página pequena demais." = "The margins make the page too small.";
 "As mudanças nas páginas ainda não foram gravadas no PDF." = "The page changes have not been saved to the PDF yet.";
 "As pastas são pastas comuns do Windows, em {}. Clique com o botão direito numa pasta para renomear, excluir ou abrir no Explorador." = "Folders are ordinary Windows folders, in {}. Right-click a folder to rename it, delete it or open it in Explorer.";
 "As pastas também aparecem no app Arquivos, em No meu iPhone › Prumo PDF." = "Folders also appear in the Files app, under On My iPhone › Prumo PDF.";
+"As próximas assinaturas deste documento começam nesta página e nesta posição (dá para mudar a página e arrastar de novo). Se já houver um carimbo no lugar, o próximo fica logo acima ou abaixo dele." = "The next signatures on this document start on this page and in this position (you can still change the page and drag again). If a stamp is already there, the next one goes just above or below it.";
 "As páginas saem deste PDF. Você pode usar “Desfazer última alteração” logo depois, se precisar." = "The pages are taken out of this PDF. You can use “Undo last change” right afterwards, if you need to.";
 "As senhas não são iguais." = "The passwords don’t match.";
 "Assim, dois cliques em qualquer PDF abrem no Prumo. O Windows pede que você mesmo escolha: vou abrir a página certa dos Ajustes." = "That way, double-clicking any PDF opens it in Prumo. Windows requires you to choose it yourself, so I will open the right Settings page.";
@@ -142,6 +144,7 @@
 "Assinando…" = "Signing…";
 "Assinando… (se o token pedir o PIN, digite-o na janela do Windows)" = "Signing… (if the token asks for the PIN, type it in the Windows window)";
 "Assinar" = "Sign";
+"Assinar assim mesmo" = "Sign anyway";
 "Assinar de novo (outra assinatura)" = "Sign again (another signature)";
 "Assinar digitalmente" = "Sign digitally";
 "Assinar no nível 1" = "Sign at level 1";
@@ -176,6 +179,8 @@
 "Cancelar" = "Cancel";
 "Cancelar OCR" = "Cancel OCR";
 "Cancelar o OCR?" = "Cancel OCR?";
+"Carimbo da assinatura" = "Signature stamp";
+"Carimbo em cima de outra assinatura" = "Stamp on top of another signature";
 "Carimbo na página" = "Stamp on the page";
 "Carregando…" = "Loading…";
 "Certificado" = "Certificate";
@@ -648,6 +653,7 @@
 "Numerar as páginas de qual PDF?" = "Number the pages of which PDF?";
 "Numerar páginas" = "Number pages";
 "Numerar qual PDF?" = "Number which PDF?";
+"Nº de série do certificado: {}" = "Certificate serial number: {}";
 "Não achei certificado com chave privada em “Certificados – Usuário Atual > Pessoal”. Instale o programa do token ou do cartão, conecte-o e procure de novo. Se o programa do token só deixa o certificado acessível dentro dele, o Prumo não consegue usá-lo." = "I found no certificate with a private key in “Certificates – Current User > Personal”. Install the token or card software, connect it and search again. If the token software only makes the certificate available inside itself, Prumo can’t use it.";
 "Não copiar" = "Don’t copy";
 "Não dá para remover todas as páginas. Para apagar o PDF, use Excluir." = "You can’t remove all the pages. To delete the PDF, use Delete.";
@@ -782,6 +788,8 @@
 "O arquivo original não muda." = "The original file does not change.";
 "O arquivo será apagado deste iPhone. Esta ação não pode ser desfeita." = "The file will be deleted from this iPhone. This can’t be undone.";
 "O arquivo vai para a Lixeira do Windows. Dá para recuperar por lá, se precisar." = "The file goes to the Windows Recycle Bin. You can recover it from there if needed.";
+"O carimbo está em cima de outra assinatura. Arraste para um lugar livre." = "The stamp is on top of another signature. Drag it to a free spot.";
+"O carimbo vai ficar em cima do carimbo de outra assinatura, e os dois vão ficar difíceis de ler. Depois de assinado, ele não pode mais ser movido." = "The stamp will cover the stamp of another signature, and both will be hard to read. Once signed, it can no longer be moved.";
 "O certificado de {} sai deste iPhone. O arquivo .pfx que você tem continua onde estava, e os PDFs já assinados continuam válidos." = "{}’s certificate leaves this iPhone. Your .pfx file stays where it was, and PDFs already signed remain valid.";
 "O certificado de {} sai do Prumo. O arquivo original (.pfx) que você tem continua onde estava, e os PDFs já assinados continuam válidos." = "The certificate of {} is removed from Prumo. The original file (.pfx) you have stays where it was, and PDFs already signed stay valid.";
 "O certificado fica nas Chaves do iPhone, só neste aparelho (não vai para o iCloud nem para backups). A senha do arquivo não é gravada; cada assinatura pede o Face ID ou o código, exigido pelo próprio iOS para usar a chave. Se o código do iPhone for removido, o iOS apaga a chave: adicione o certificado de novo. Certificado A3 (token ou cartão) não funciona no iPhone: use o Prumo para Windows, que liga o token pelo Windows." = "The certificate stays in the iPhone Keychain, on this device only (it does not go to iCloud or to backups). The file password is not saved; every signature asks for Face ID or the passcode, which iOS itself requires to use the key. If the iPhone passcode is removed, iOS deletes the key: add the certificate again. A3 certificates (token or card) do not work on iPhone: use Prumo for Windows, which connects the token through Windows.";
@@ -899,6 +907,7 @@
 "Por exemplo, o nome do cliente ou o número do processo." = "For example, the client’s name or the case number.";
 "Por segurança, não há como ver a senha. Dá para desfazer o bloqueio apagando a senha dos ajustes do Prumo: o passo a passo está no LEIA-ME (seção “Esqueci a senha do Prumo”). Os PDFs não são afetados: continuam na pasta da biblioteca, visíveis no Explorador de Arquivos." = "For security, there is no way to see the password. You can remove the lock by deleting the password from Prumo’s settings: the steps are in the README (section “I forgot the Prumo password”). The PDFs are not affected: they stay in the library folder, visible in File Explorer.";
 "Posição" = "Position";
+"Posição do carimbo" = "Stamp position";
 "Posição e formato" = "Position and format";
 "Precisão máxima (bem mais lento)" = "Maximum accuracy (much slower)";
 "Preencher formulário" = "Fill in form";
@@ -1107,6 +1116,7 @@
 "Uma cópia completa (PDFs, pastas e favoritos) numa pasta comum, por exemplo num pendrive ou HD externo." = "A complete copy (PDFs, folders and favorites) in an ordinary folder, for example on a USB drive or external disk.";
 "Usar OCR agora?" = "Run OCR now?";
 "Usar caixas de texto" = "Use text boxes";
+"Usar esta posição como padrão neste documento" = "Use this position as the default for this document";
 "Usar o iCloud Drive…" = "Use iCloud Drive…";
 "Usar o {}" = "Use {}";
 "Usar outra pasta…" = "Use another folder…";
@@ -1126,6 +1136,7 @@
 "Ver detalhes do PDF" = "View PDF details";
 "Verde" = "Green";
 "Verificando…" = "Checking…";
+"Verificável em: {}" = "Verifiable at: {}";
 "Vermelho" = "Red";
 "Volta o PDF ao que era antes da última mudança, feita aqui ou em outra tela" = "Brings the PDF back to how it was before the last change, made here or on another screen";
 "Volta o arquivo para como estava antes da última mudança nas páginas" = "Brings the file back to how it was before the last change to its pages";

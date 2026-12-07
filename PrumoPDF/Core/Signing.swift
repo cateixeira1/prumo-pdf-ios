@@ -323,8 +323,23 @@ struct SignOptions: Equatable {
     var stamp = true
     var page: Page = .last
     var position: Position = .bottomLeft
+    /// Página escolhida (começando em 0). Sem ela, vale `page` (primeira ou última).
+    var pageIndex: Int?
+    /// Canto de cima à esquerda do carimbo, em fração da página como aparece (0 a 1). Sem ele, o canto de
+    /// `position`, afastado dos carimbos que já estão na página.
+    var spot: CGPoint?
+    /// Guardar a página e a posição como padrão deste documento (DocMeta.stampSpot).
+    var remember = false
     var reason = ""
     var level: ProtectionLevel = .standard
+}
+
+/// Página para o carimbo, como aparece na tela (em pontos), e os carimbos que já estão nela.
+struct StampPage: Equatable {
+    let index: Int
+    let count: Int
+    let size: CGSize
+    let others: [CGRect]
 }
 
 /// Assinatura digital PAdES (o mesmo formato do Prumo para Windows e do Adobe Acrobat):
@@ -333,14 +348,27 @@ struct SignOptions: Equatable {
 enum PDFSigner {
     static let nameTemplate = "{} - assinado"   // i18n: no idioma do app, como no Windows
     static let reserved = 20_000          // bytes reservados para a assinatura CMS
-    static let stampSize = CGSize(width: 230, height: 62)
+    static let stampSize = CGSize(width: 230, height: 72)
     static let stampPadX: CGFloat = 6
     static let stampPadY: CGFloat = 4
+    static let stampGap: CGFloat = 6
+    /// Verificador oficial do ITI. Só entra no carimbo com certificado ICP-Brasil: o VALIDAR não reconhece outros
+    /// certificados como confiáveis.
+    static let verifySite = "validar.iti.gov.br"
 
     struct Prepared {
         var bytes: [UInt8]
         let contentsStart: Int      // posição do "<" de /Contents
         let contentsEnd: Int        // posição depois do ">"
+        var page = 0                // página do carimbo (começando em 0)
+        var spot: CGPoint?          // posição do carimbo (fração da página); nil: sem carimbo
+    }
+
+    /// Resultado da assinatura: o PDF assinado e onde ficou o carimbo.
+    struct Signed {
+        let data: Data
+        let page: Int
+        let spot: CGPoint?
     }
 
     static func signatureCount(_ data: Data) -> Int { (try? PDFFile(data))?.signatureCount ?? 0 }
@@ -348,6 +376,12 @@ enum PDFSigner {
     /// Assina e devolve o PDF assinado.
     static func sign(_ data: Data, certificate: SigningCertificate, options: SignOptions, date: Date = Date(),
                      sign: ([UInt8]) throws -> [UInt8]) throws -> Data {
+        try signPlaced(data, certificate: certificate, options: options, date: date, sign: sign).data
+    }
+
+    /// Assina e devolve o PDF assinado com a página e a posição do carimbo.
+    static func signPlaced(_ data: Data, certificate: SigningCertificate, options: SignOptions, date: Date = Date(),
+                           sign: ([UInt8]) throws -> [UInt8]) throws -> Signed {
         var prepared = try prepare(data, certificate: certificate, options: options, date: date)
         let b = prepared.bytes
         var digest = SHA256()
@@ -362,7 +396,7 @@ enum PDFSigner {
         guard PDFDocument(data: Data(prepared.bytes)) != nil else {
             throw UserFacingError(L("O PDF assinado não pôde ser conferido; nada foi alterado."))
         }
-        return Data(prepared.bytes)
+        return Signed(data: Data(prepared.bytes), page: prepared.page, spot: prepared.spot)
     }
 
     /// Monta a atualização incremental com o espaço da assinatura e o /ByteRange já preenchido.
@@ -394,21 +428,26 @@ enum PDFSigner {
         var up = PDFIncrementalUpdate(file)
         let sigNum = up.reserve()
         let fieldNum = up.reserve()
-        let pageRef = options.page == .first ? pages[0] : pages[pages.count - 1]
+        let pageIndex = resolvedPage(options, count: pages.count)
+        let pageRef = pages[pageIndex]
         guard var pageDict = (try? file.object(pageRef.0))?.dictValue else { throw UserFacingError(L("Página inválida.")) }
 
         // carimbo visível (opcional)
         var rect = "[0 0 0 0]"
         var ap = ""
+        var placedSpot: CGPoint?
         if options.stamp {
-            let crop = box(file, pageDict, "CropBox") ?? box(file, pageDict, "MediaBox") ?? CGRect(x: 0, y: 0, width: 595, height: 842)
-            let rot = ((file.inherited("Rotate", page: pageDict)?.intValue ?? 0) % 360 + 360) % 360
-            let r = stampRect(crop: crop, rotation: rot, position: options.position, index: existing)
+            let (crop, rot) = geometry(file, pageDict)
+            let sp = stampPage(file, pageDict, index: pageIndex, count: pages.count)
+            let spot = clamp(sp, options.spot ?? suggestSpot(sp, spot: nil, position: options.position))
+            placedSpot = spot
+            let r = stampRect(crop: crop, rotation: rot, displayOrigin: CGPoint(x: spot.x * sp.size.width, y: spot.y * sp.size.height))
             rect = "[\(f(r.minX)) \(f(r.minY)) \(f(r.maxX)) \(f(r.maxY))]"
             let fontNum = up.reserve()
             let apNum = up.reserve()
             up.set(fontNum, "<</Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding>>")
-            let content = stampContent(name: certificate.name, date: date)
+            let content = stampContent(name: certificate.name, date: date, serial: certificate.certificate.serialHex,
+                                       icp: certificate.certificate.isICPBrasil)
             let w = Double(stampSize.width), h = Double(stampSize.height)
             let matrix: String
             switch rot {
@@ -500,7 +539,7 @@ enum PDFSigner {
         filled += String(repeating: " ", count: placeholder.count - filled.count)
         let at = sigStart + "/ByteRange [0 ".count
         for (k, c) in filled.utf8.enumerated() { out[at + k] = c }
-        return Prepared(bytes: out, contentsStart: contentsStart, contentsEnd: contentsEnd)
+        return Prepared(bytes: out, contentsStart: contentsStart, contentsEnd: contentsEnd, page: pageIndex, spot: placedSpot)
     }
 
     // MARK: auxiliares
@@ -525,19 +564,114 @@ enum PDFSigner {
         return CGRect(x: min(v[0], v[2]), y: min(v[1], v[3]), width: abs(v[2] - v[0]), height: abs(v[3] - v[1]))
     }
 
-    /// Retângulo do carimbo no espaço do PDF, para a página como aparece (com giro).
-    static func stampRect(crop: CGRect, rotation: Int, position: SignOptions.Position, index: Int) -> CGRect {
-        let (w, h) = rotation % 180 == 0 ? (crop.width, crop.height) : (crop.height, crop.width)
-        let sw = stampSize.width, sh = stampSize.height
-        let step = CGFloat(index) * (sh + 6)
-        let dx: CGFloat, dy: CGFloat
-        switch position {
-        case .bottomRight: dx = w - 36 - sw; dy = h - 28 - sh - step
-        case .topRight: dx = w - 36 - sw; dy = 28 + step
-        case .bottomLeft: dx = 36; dy = h - 28 - sh - step
+    // MARK: lugar do carimbo
+
+    private static func resolvedPage(_ o: SignOptions, count: Int) -> Int {
+        if let i = o.pageIndex { return min(max(0, i), max(0, count - 1)) }
+        return o.page == .first ? 0 : max(0, count - 1)
+    }
+
+    private static func geometry(_ file: PDFFile, _ page: PDFDict) -> (CGRect, Int) {
+        let crop = box(file, page, "CropBox") ?? box(file, page, "MediaBox") ?? CGRect(x: 0, y: 0, width: 595, height: 842)
+        let rot = ((file.inherited("Rotate", page: page)?.intValue ?? 0) % 360 + 360) % 360
+        return (crop, rot)
+    }
+
+    /// Ponto no espaço do PDF → página como aparece (origem no alto à esquerda). Inverso de PageTools.displayToUser.
+    static func userToDisplay(crop: CGRect, rotation: Int, x: CGFloat, y: CGFloat) -> CGPoint {
+        let x0 = crop.minX, y0 = crop.minY, x1 = crop.maxX, y1 = crop.maxY
+        switch PDFOps.normalized(rotation) {
+        case 90: return CGPoint(x: y - y0, y: x - x0)
+        case 180: return CGPoint(x: x1 - x, y: y - y0)
+        case 270: return CGPoint(x: y1 - y, y: x1 - x)
+        default: return CGPoint(x: x - x0, y: y1 - y)
         }
-        let a = PageTools.displayToUser(crop: crop, rotation: rotation, x: dx, y: dy)
-        let b = PageTools.displayToUser(crop: crop, rotation: rotation, x: dx + sw, y: dy + sh)
+    }
+
+    private static func stampPage(_ file: PDFFile, _ page: PDFDict, index: Int, count: Int) -> StampPage {
+        let (crop, rot) = geometry(file, page)
+        let size = rot % 180 == 0 ? crop.size : CGSize(width: crop.height, height: crop.width)
+        var others: [CGRect] = []
+        for a in file.resolve(page["Annots"])?.arrayValue ?? [] {
+            guard let d = file.resolve(a)?.dictValue else { continue }
+            let ft = d["FT"]?.nameValue ?? file.resolve(d["Parent"])?.dictValue?["FT"]?.nameValue
+            guard ft == "Sig", let r = file.resolve(d["Rect"])?.arrayValue, r.count >= 4 else { continue }
+            let v = r.compactMap { file.resolve($0)?.doubleValue }.map { CGFloat($0) }
+            guard v.count >= 4, abs(v[2] - v[0]) >= 1, abs(v[3] - v[1]) >= 1 else { continue }
+            let p = userToDisplay(crop: crop, rotation: rot, x: v[0], y: v[1])
+            let q = userToDisplay(crop: crop, rotation: rot, x: v[2], y: v[3])
+            others.append(CGRect(x: min(p.x, q.x), y: min(p.y, q.y), width: abs(p.x - q.x), height: abs(p.y - q.y)))
+        }
+        return StampPage(index: index, count: count, size: size, others: others)
+    }
+
+    /// A página `index` (nil: a última) como aparece, com os carimbos que já estão nela. nil se o PDF não abre.
+    static func stampPage(_ data: Data, index: Int?) -> StampPage? {
+        guard let file = try? PDFFile(data) else { return nil }
+        let pages = file.pageRefs()
+        guard !pages.isEmpty else { return nil }
+        let i = min(max(0, index ?? pages.count - 1), pages.count - 1)
+        guard let dict = (try? file.object(pages[i].0))?.dictValue else { return nil }
+        return stampPage(file, dict, index: i, count: pages.count)
+    }
+
+    /// O carimbo inteiro dentro da página (posição em fração da página).
+    static func clamp(_ p: StampPage, _ spot: CGPoint) -> CGPoint {
+        guard p.size.width > 0, p.size.height > 0 else { return .zero }
+        let x = min(max(0, spot.x * p.size.width), max(0, p.size.width - stampSize.width))
+        let y = min(max(0, spot.y * p.size.height), max(0, p.size.height - stampSize.height))
+        return CGPoint(x: x / p.size.width, y: y / p.size.height)
+    }
+
+    private static func cornerSpot(_ p: StampPage, _ position: SignOptions.Position) -> CGPoint {
+        let w = p.size.width, h = p.size.height, sw = stampSize.width, sh = stampSize.height
+        let pt: CGPoint
+        switch position {
+        case .bottomRight: pt = CGPoint(x: w - 36 - sw, y: h - 28 - sh)
+        case .topRight: pt = CGPoint(x: w - 36 - sw, y: 28)
+        case .bottomLeft: pt = CGPoint(x: 36, y: h - 28 - sh)
+        }
+        return CGPoint(x: pt.x / max(w, 1), y: pt.y / max(h, 1))
+    }
+
+    static func stampDisplayRect(_ p: StampPage, _ spot: CGPoint) -> CGRect {
+        let s = clamp(p, spot)
+        return CGRect(x: s.x * p.size.width, y: s.y * p.size.height, width: stampSize.width, height: stampSize.height)
+    }
+
+    /// O carimbo nesta posição fica em cima de outro?
+    static func overlaps(_ p: StampPage, _ spot: CGPoint) -> Bool {
+        let r = stampDisplayRect(p, spot)
+        return p.others.contains { other in
+            let i = other.intersection(r)
+            return !i.isNull && i.width > 0.01 && i.height > 0.01
+        }
+    }
+
+    /// Posição inicial: a escolhida (`spot`) ou o canto de `position`, afastada dos carimbos que já estão na
+    /// página (sobe, se estiver na metade de baixo; desce, se na de cima). Igual ao Prumo para Windows.
+    static func suggestSpot(_ p: StampPage, spot: CGPoint?, position: SignOptions.Position) -> CGPoint {
+        guard p.size.width > 0, p.size.height > 0 else { return .zero }
+        let start = clamp(p, spot ?? cornerSpot(p, position))
+        let x = start.x * p.size.width, y = start.y * p.size.height
+        let step = stampSize.height + stampGap
+        let first: CGFloat = y + stampSize.height / 2 > p.size.height / 2 ? -step : step
+        for direction in [first, -first] {
+            var cy = y
+            while cy >= 0, cy <= max(0, p.size.height - stampSize.height) {
+                let candidate = CGPoint(x: x / p.size.width, y: cy / p.size.height)
+                if !overlaps(p, candidate) { return candidate }
+                cy += direction
+            }
+        }
+        return start
+    }
+
+    /// Retângulo do carimbo no espaço do PDF, a partir do canto de cima à esquerda na página como aparece.
+    static func stampRect(crop: CGRect, rotation: Int, displayOrigin o: CGPoint) -> CGRect {
+        let sw = stampSize.width, sh = stampSize.height
+        let a = PageTools.displayToUser(crop: crop, rotation: rotation, x: o.x, y: o.y)
+        let b = PageTools.displayToUser(crop: crop, rotation: rotation, x: o.x + sw, y: o.y + sh)
         return CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
     }
 
@@ -578,35 +712,51 @@ enum PDFSigner {
         return lines
     }
 
-    /// Corpo da letra, entrelinha e linhas do carimbo. Nome longo (comum em maiúsculas na ICP-Brasil)
-    /// quebra em até duas linhas e, se preciso, reduz a letra até caber; nada é cortado nem comprimido.
-    static func stampLayout(name: String, dateText: String) -> (size: CGFloat, lead: CGFloat, lines: [String]) {
+    /// Corpo da letra, entrelinha e linhas do carimbo: "Assinado digitalmente por", o nome (até duas linhas), a
+    /// data, o número de série do certificado e, com certificado ICP-Brasil, "Verificável em: validar.iti.gov.br".
+    /// Nome longo (comum em maiúsculas na ICP-Brasil) reduz a letra até caber; nada é comprimido, e o número de
+    /// série nunca é cortado (quebra de linha, se precisar).
+    static func stampLayout(name: String, dateText: String, serial: String = "", icp: Bool = false)
+        -> (size: CGFloat, lead: CGFloat, lines: [String]) {
         let innerW = stampSize.width - 2 * stampPadX
         let innerH = stampSize.height - 2 * stampPadY
         let title = LD("Assinado digitalmente por")
-        var last: (CGFloat, CGFloat, [String]) = (6, 7.5, [title, name, dateText])
+        let serialLine = serial.isEmpty ? "" : LDF("Nº de série do certificado: {}", serial)
+        let verifyLine = icp ? LDF("Verificável em: {}", verifySite) : ""
+        func build(_ size: CGFloat, _ nameLines: [String]) -> [String] {
+            var lines = [title] + nameLines + [dateText]
+            if !serialLine.isEmpty { lines += wrap(serialLine, size: size, width: innerW) }
+            if !verifyLine.isEmpty { lines.append(verifyLine) }
+            return lines
+        }
+        var last: (CGFloat, CGFloat, [String]) = (6, 7.5, build(6, [name]))
         for size: CGFloat in [9, 8, 7, 6] {
             let lead = size * 1.25
             var nameLines = wrap(name, size: size, width: innerW)
-            if nameLines.count > 2 && size > 6 { last = (size, lead, [title] + nameLines + [dateText]); continue }
+            if nameLines.count > 2 && size > 6 { last = (size, lead, build(size, nameLines)); continue }
             if nameLines.count > 2 {
                 nameLines = Array(nameLines.prefix(2))
                 nameLines[1] = String(nameLines[1].dropLast()) + "…"
             }
-            let lines = [title] + nameLines + [dateText]
+            let lines = build(size, nameLines)
             last = (size, lead, lines)
             if CGFloat(lines.count) * lead <= innerH, lines.allSatisfy({ textWidth($0, size: size) <= innerW }) { return last }
         }
         return last
     }
 
-    /// Texto do carimbo: "Assinado digitalmente por / NOME / em DATA".
-    static func stampContent(name: String, date: Date) -> [UInt8] {
+    /// Data do carimbo no idioma dos textos gravados no PDF ("em 07/12/2026 19:49:00").
+    static func stampDateText(_ date: Date) -> String {
         let df = DateFormatter()
         df.locale = Locale(identifier: "en_US_POSIX")
         df.dateFormat = AppLanguages.stampDateFormat
+        return LDF("em {}", df.string(from: date))
+    }
+
+    /// Texto do carimbo (ver stampLayout).
+    static func stampContent(name: String, date: Date, serial: String = "", icp: Bool = false) -> [UInt8] {
         let h = Double(stampSize.height), w = Double(stampSize.width)
-        let layout = stampLayout(name: name, dateText: LDF("em {}", df.string(from: date)))
+        let layout = stampLayout(name: name, dateText: stampDateText(date), serial: serial, icp: icp)
         let total = Double(layout.lines.count) * Double(layout.lead)
         var y = (h + total) / 2 - Double(layout.lead) * 0.8
         var out = Array("q 0.16 0.47 0.96 RG 0.8 w 0.5 0.5 \(f(w - 1)) \(f(h - 1)) re S Q\nBT 0.15 0.15 0.15 rg /F1 \(f(Double(layout.size))) Tf\n".utf8)
@@ -663,25 +813,41 @@ extension Library {
         let url = item.url
         let original = try Data(contentsOf: url)
         let already = PDFSigner.signatureCount(original) > 0
-        let signed: Data = try await Task.detached(priority: .userInitiated) {
+        let placed: PDFSigner.Signed = try await Task.detached(priority: .userInitiated) {
             do {
-                return try PDFSigner.sign(original, certificate: cert, options: options, sign: signer)
+                return try PDFSigner.signPlaced(original, certificate: cert, options: options, sign: signer)
             } catch let e as UserFacingError where !already && e.message.contains("estrutura") {
                 // estrutura que o Prumo não lê: regrava o PDF (é uma cópia nova) e assina
                 guard let doc = PDFDocument(data: original), let clean = doc.dataRepresentation() else { throw e }
-                return try PDFSigner.sign(clean, certificate: cert, options: options, sign: signer)
+                return try PDFSigner.signPlaced(clean, certificate: cert, options: options, sign: signer)
             }
         }.value
+        let signed = placed.data
         let count = PDFSigner.signatureCount(signed)
+        // padrão do documento (página e posição do carimbo): vale para o PDF assinado e para o original
+        let spot: [Double]? = options.remember ? placed.spot.map {
+            [Double(placed.page), (Double($0.x) * 10_000).rounded() / 10_000, (Double($0.y) * 10_000).rounded() / 10_000]
+        } : nil
         if already {
             try await replaceContents(item, with: signed, keepReview: true)
             markSigned(item.id, count: count)
+            if options.stamp { setStampSpot(item.id, spot) }
             return self.item(id: item.id) ?? item
         }
         let result = try save(newData: signed, name: LF(PDFSigner.nameTemplate, item.name), folder: item.folder) {
             $0.signed = count
+            if options.stamp { $0.stampSpot = spot }
         }
+        if options.stamp { setStampSpot(item.id, spot) }
         return self.item(id: result.id) ?? result
+    }
+}
+
+extension DocMeta {
+    /// Página (começando em 0) e posição do carimbo guardadas como padrão deste documento.
+    var documentStampSpot: (page: Int, spot: CGPoint)? {
+        guard let v = stampSpot, v.count == 3, v[0] >= 0, (0...1).contains(v[1]), (0...1).contains(v[2]) else { return nil }
+        return (Int(v[0]), CGPoint(x: v[1], y: v[2]))
     }
 }
 

@@ -9,6 +9,9 @@ enum TestCertificates {
     static var maria: Data { data(mariaB64) }
     static var joao: Data { data(joaoB64) }
     static var aes: Data { data(aesB64) }
+    /// "ANA ICP DE TESTE", com "O=ICP-Brasil" (autoassinado, sem valor) e número de série
+    /// 1A2B3C4D5E6F708192A3B4C5D6E7F801: para o carimbo com o número de série e o VALIDAR do ITI.
+    static var icp: Data { data(icpB64) }
 
     private static func data(_ s: String) -> Data {
         Data(base64Encoded: s.replacingOccurrences(of: "\n", with: "").replacingOccurrences(of: " ", with: ""))!
@@ -86,6 +89,45 @@ enum TestCertificates {
         6v+K6QAVBnNZK1QlI2HHNI84eoXqLjFQMCMGCSqGSIb3DQEJFTEWBBQ2XBcVWVRmIoiXzNfzPRsGAEmKmjApBgkqhkiG9w0BCRQx
         HB4aAEoATwBBAE8AIABEAEEAIABTAEkATABWAEEwMTAhMAkGBSsOAwIaBQAEFGcq7kLGUfxiOL0kQS5mjluhQHUjBAi0mmlISt2o
         vgICCAA=
+        """
+
+    private static let icpB64 = """
+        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
+        EAICCAA=
         """
 
     private static let aesB64 = """

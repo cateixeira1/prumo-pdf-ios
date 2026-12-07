@@ -123,12 +123,14 @@
 "Arrastar, girar, excluir" = "Glisser, pivoter, supprimer";
 "Arraste a moldura azul na página ou digite as margens." = "Faites glisser le cadre bleu sur la page ou saisissez les marges.";
 "Arraste as bordas da moldura azul ou ajuste em milímetros." = "Faites glisser les bords du cadre bleu ou ajustez en millimètres.";
+"Arraste o carimbo até o lugar em que ele deve ficar. Depois de assinado, ele não pode mais ser movido." = "Faites glisser le tampon à l’endroit voulu. Une fois signé, il ne peut plus être déplacé.";
 "Arraste para mudar a ordem" = "Faites glisser pour changer l’ordre";
 "Arraste sobre o texto para destacar." = "Faites glisser sur le texte pour le surligner.";
 "As margens deixam a página pequena demais." = "Les marges rendent la page trop petite.";
 "As mudanças nas páginas ainda não foram gravadas no PDF." = "Les modifications des pages n’ont pas encore été enregistrées dans le PDF.";
 "As pastas são pastas comuns do Windows, em {}. Clique com o botão direito numa pasta para renomear, excluir ou abrir no Explorador." = "Les dossiers sont des dossiers Windows ordinaires, dans {}. Faites un clic droit sur un dossier pour le renommer, le supprimer ou l’ouvrir dans l’Explorateur.";
 "As pastas também aparecem no app Arquivos, em No meu iPhone › Prumo PDF." = "Les dossiers apparaissent aussi dans l’app Fichiers, sous Sur mon iPhone › Prumo PDF.";
+"As próximas assinaturas deste documento começam nesta página e nesta posição (dá para mudar a página e arrastar de novo). Se já houver um carimbo no lugar, o próximo fica logo acima ou abaixo dele." = "Les prochaines signatures de ce document commencent sur cette page et à cette position (vous pouvez changer de page et faire glisser à nouveau). Si un tampon s’y trouve déjà, le suivant se place juste au-dessus ou en dessous.";
 "As páginas saem deste PDF. Você pode usar “Desfazer última alteração” logo depois, se precisar." = "Les pages sont retirées de ce PDF. Vous pouvez utiliser « Annuler la dernière modification » juste après, si besoin.";
 "As senhas não são iguais." = "Les mots de passe ne correspondent pas.";
 "Assim, dois cliques em qualquer PDF abrem no Prumo. O Windows pede que você mesmo escolha: vou abrir a página certa dos Ajustes." = "Ainsi, un double-clic sur n’importe quel PDF l’ouvre dans Prumo. Windows exige que vous fassiez ce choix vous-même : je vais ouvrir la bonne page des paramètres.";
@@ -142,6 +144,7 @@
 "Assinando…" = "Signature en cours…";
 "Assinando… (se o token pedir o PIN, digite-o na janela do Windows)" = "Signature en cours… (si le token demande le code PIN, saisissez-le dans la fenêtre de Windows)";
 "Assinar" = "Signer";
+"Assinar assim mesmo" = "Signer quand même";
 "Assinar de novo (outra assinatura)" = "Signer à nouveau (autre signature)";
 "Assinar digitalmente" = "Signer numériquement";
 "Assinar no nível 1" = "Signer au niveau 1";
@@ -176,6 +179,8 @@
 "Cancelar" = "Annuler";
 "Cancelar OCR" = "Annuler l’OCR";
 "Cancelar o OCR?" = "Annuler l’OCR ?";
+"Carimbo da assinatura" = "Tampon de la signature";
+"Carimbo em cima de outra assinatura" = "Tampon sur une autre signature";
 "Carimbo na página" = "Tampon sur la page";
 "Carregando…" = "Chargement…";
 "Certificado" = "Certificat";
@@ -648,6 +653,7 @@
 "Numerar as páginas de qual PDF?" = "Numéroter les pages de quel PDF ?";
 "Numerar páginas" = "Numéroter les pages";
 "Numerar qual PDF?" = "Numéroter quel PDF ?";
+"Nº de série do certificado: {}" = "N° de série du certificat : {}";
 "Não achei certificado com chave privada em “Certificados – Usuário Atual > Pessoal”. Instale o programa do token ou do cartão, conecte-o e procure de novo. Se o programa do token só deixa o certificado acessível dentro dele, o Prumo não consegue usá-lo." = "Je n’ai trouvé aucun certificat avec clé privée dans « Certificats – Utilisateur actuel > Personnel ». Installez le logiciel du token ou de la carte, connectez-le et recherchez à nouveau. Si le logiciel du token ne rend le certificat accessible qu’en son sein, Prumo ne peut pas l’utiliser.";
 "Não copiar" = "Ne pas copier";
 "Não dá para remover todas as páginas. Para apagar o PDF, use Excluir." = "Impossible de retirer toutes les pages. Pour supprimer le PDF, utilisez Supprimer.";
@@ -782,6 +788,8 @@
 "O arquivo original não muda." = "Le fichier original ne change pas.";
 "O arquivo será apagado deste iPhone. Esta ação não pode ser desfeita." = "Le fichier sera supprimé de cet iPhone. Cette action est irréversible.";
 "O arquivo vai para a Lixeira do Windows. Dá para recuperar por lá, se precisar." = "Le fichier va dans la Corbeille de Windows. Vous pouvez l’y récupérer si besoin.";
+"O carimbo está em cima de outra assinatura. Arraste para um lugar livre." = "Le tampon recouvre une autre signature. Faites-le glisser vers un endroit libre.";
+"O carimbo vai ficar em cima do carimbo de outra assinatura, e os dois vão ficar difíceis de ler. Depois de assinado, ele não pode mais ser movido." = "Le tampon va recouvrir celui d’une autre signature, et les deux seront difficiles à lire. Une fois signé, il ne peut plus être déplacé.";
 "O certificado de {} sai deste iPhone. O arquivo .pfx que você tem continua onde estava, e os PDFs já assinados continuam válidos." = "Le certificat de {} est retiré de cet iPhone. Votre fichier .pfx reste où il était, et les PDF déjà signés restent valides.";
 "O certificado de {} sai do Prumo. O arquivo original (.pfx) que você tem continua onde estava, e os PDFs já assinados continuam válidos." = "Le certificat de {} est retiré de Prumo. Le fichier original (.pfx) que vous possédez reste où il était, et les PDF déjà signés restent valides.";
 "O certificado fica nas Chaves do iPhone, só neste aparelho (não vai para o iCloud nem para backups). A senha do arquivo não é gravada; cada assinatura pede o Face ID ou o código, exigido pelo próprio iOS para usar a chave. Se o código do iPhone for removido, o iOS apaga a chave: adicione o certificado de novo. Certificado A3 (token ou cartão) não funciona no iPhone: use o Prumo para Windows, que liga o token pelo Windows." = "Le certificat reste dans le trousseau de l’iPhone, sur cet appareil seulement (il ne va ni dans iCloud ni dans les sauvegardes). Le mot de passe du fichier n’est pas enregistré ; chaque signature demande Face ID ou le code, exigé par iOS lui-même pour utiliser la clé. Si le code de l’iPhone est supprimé, iOS efface la clé : ajoutez de nouveau le certificat. Le certificat A3 (jeton ou carte) ne fonctionne pas sur l’iPhone : utilisez Prumo pour Windows, qui connecte le jeton par Windows.";
@@ -899,6 +907,7 @@
 "Por exemplo, o nome do cliente ou o número do processo." = "Par exemple, le nom du client ou le numéro de l’affaire.";
 "Por segurança, não há como ver a senha. Dá para desfazer o bloqueio apagando a senha dos ajustes do Prumo: o passo a passo está no LEIA-ME (seção “Esqueci a senha do Prumo”). Os PDFs não são afetados: continuam na pasta da biblioteca, visíveis no Explorador de Arquivos." = "Par sécurité, il n’est pas possible de voir le mot de passe. Vous pouvez retirer le verrouillage en supprimant le mot de passe des réglages de Prumo : les étapes sont dans le fichier LISEZ-MOI (section « J’ai oublié le mot de passe de Prumo »). Les PDF ne sont pas affectés : ils restent dans le dossier de la bibliothèque, visibles dans l’Explorateur de fichiers.";
 "Posição" = "Position";
+"Posição do carimbo" = "Position du tampon";
 "Posição e formato" = "Position et format";
 "Precisão máxima (bem mais lento)" = "Précision maximale (beaucoup plus lent)";
 "Preencher formulário" = "Remplir un formulaire";
@@ -1107,6 +1116,7 @@
 "Uma cópia completa (PDFs, pastas e favoritos) numa pasta comum, por exemplo num pendrive ou HD externo." = "Une copie complète (PDF, dossiers et favoris) dans un dossier ordinaire, par exemple sur une clé USB ou un disque externe.";
 "Usar OCR agora?" = "Lancer l’OCR maintenant ?";
 "Usar caixas de texto" = "Utiliser des zones de texte";
+"Usar esta posição como padrão neste documento" = "Utiliser cette position par défaut pour ce document";
 "Usar o iCloud Drive…" = "Utiliser iCloud Drive…";
 "Usar o {}" = "Utiliser {}";
 "Usar outra pasta…" = "Utiliser un autre dossier…";
@@ -1126,6 +1136,7 @@
 "Ver detalhes do PDF" = "Voir les détails du PDF";
 "Verde" = "Vert";
 "Verificando…" = "Vérification…";
+"Verificável em: {}" = "Vérifiable sur : {}";
 "Vermelho" = "Rouge";
 "Volta o PDF ao que era antes da última mudança, feita aqui ou em outra tela" = "Ramène le PDF à son état d’avant la dernière modification, faite ici ou sur un autre écran";
 "Volta o arquivo para como estava antes da última mudança nas páginas" = "Ramène le fichier à son état d’avant la dernière modification des pages";

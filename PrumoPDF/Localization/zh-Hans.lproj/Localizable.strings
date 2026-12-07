@@ -123,12 +123,14 @@
 "Arrastar, girar, excluir" = "拖动、旋转、删除";
 "Arraste a moldura azul na página ou digite as margens." = "拖动页面上的蓝色框，或输入边距。";
 "Arraste as bordas da moldura azul ou ajuste em milímetros." = "拖动蓝色边框的边缘，或以毫米为单位调整。";
+"Arraste o carimbo até o lugar em que ele deve ficar. Depois de assinado, ele não pode mais ser movido." = "将印章拖到要放置的位置。签名后将无法再移动。";
 "Arraste para mudar a ordem" = "拖动以更改顺序";
 "Arraste sobre o texto para destacar." = "在文字上拖动以高亮。";
 "As margens deixam a página pequena demais." = "边距会让页面太小。";
 "As mudanças nas páginas ainda não foram gravadas no PDF." = "页面的更改尚未保存到 PDF。";
 "As pastas são pastas comuns do Windows, em {}. Clique com o botão direito numa pasta para renomear, excluir ou abrir no Explorador." = "文件夹就是 Windows 的普通文件夹，位于 {}。右键点击文件夹可重命名、删除或在资源管理器中打开。";
 "As pastas também aparecem no app Arquivos, em No meu iPhone › Prumo PDF." = "文件夹也会出现在“文件”App 的“我的 iPhone” › Prumo PDF 中。";
+"As próximas assinaturas deste documento começam nesta página e nesta posição (dá para mudar a página e arrastar de novo). Se já houver um carimbo no lugar, o próximo fica logo acima ou abaixo dele." = "此文档之后的签名将从这一页的这个位置开始（仍可更改页面并重新拖动）。如果该位置已有印章，下一个印章会放在其正上方或正下方。";
 "As páginas saem deste PDF. Você pode usar “Desfazer última alteração” logo depois, se precisar." = "这些页面将从此 PDF 中移除。如有需要，之后可立即使用“撤销上次更改”。";
 "As senhas não são iguais." = "两次输入的密码不一致。";
 "Assim, dois cliques em qualquer PDF abrem no Prumo. O Windows pede que você mesmo escolha: vou abrir a página certa dos Ajustes." = "这样，双击任何 PDF 都会在 Prumo 中打开。Windows 要求由你自己选择：我将打开设置中的相应页面。";
@@ -142,6 +144,7 @@
 "Assinando…" = "正在签名…";
 "Assinando… (se o token pedir o PIN, digite-o na janela do Windows)" = "正在签名…（如果令牌要求输入 PIN，请在 Windows 窗口中输入）";
 "Assinar" = "签名";
+"Assinar assim mesmo" = "仍然签名";
 "Assinar de novo (outra assinatura)" = "再次签名（另一个签名）";
 "Assinar digitalmente" = "数字签名";
 "Assinar no nível 1" = "以级别 1 签名";
@@ -176,6 +179,8 @@
 "Cancelar" = "取消";
 "Cancelar OCR" = "取消 OCR";
 "Cancelar o OCR?" = "取消 OCR？";
+"Carimbo da assinatura" = "签名印章";
+"Carimbo em cima de outra assinatura" = "印章与另一个签名重叠";
 "Carimbo na página" = "页面上的印章";
 "Carregando…" = "正在加载…";
 "Certificado" = "证书";
@@ -648,6 +653,7 @@
 "Numerar as páginas de qual PDF?" = "为哪个 PDF 的页面编号？";
 "Numerar páginas" = "添加页码";
 "Numerar qual PDF?" = "给哪个 PDF 编号？";
+"Nº de série do certificado: {}" = "证书序列号：{}";
 "Não achei certificado com chave privada em “Certificados – Usuário Atual > Pessoal”. Instale o programa do token ou do cartão, conecte-o e procure de novo. Se o programa do token só deixa o certificado acessível dentro dele, o Prumo não consegue usá-lo." = "在“证书 - 当前用户 > 个人”中未找到带私钥的证书。请安装令牌或卡的软件，连接后再查找一次。如果令牌软件只允许在其内部使用证书，Prumo 将无法使用。";
 "Não copiar" = "不拷贝";
 "Não dá para remover todas as páginas. Para apagar o PDF, use Excluir." = "不能移除所有页面。要删除 PDF，请使用“删除”。";
@@ -782,6 +788,8 @@
 "O arquivo original não muda." = "原文件不会改变。";
 "O arquivo será apagado deste iPhone. Esta ação não pode ser desfeita." = "该文件将从这台 iPhone 中删除。此操作无法撤销。";
 "O arquivo vai para a Lixeira do Windows. Dá para recuperar por lá, se precisar." = "文件将移到 Windows 回收站。如有需要，可以从那里恢复。";
+"O carimbo está em cima de outra assinatura. Arraste para um lugar livre." = "印章与另一个签名重叠。请将其拖到空白位置。";
+"O carimbo vai ficar em cima do carimbo de outra assinatura, e os dois vão ficar difíceis de ler. Depois de assinado, ele não pode mais ser movido." = "印章将覆盖另一个签名的印章，两者都会难以辨认。签名后将无法再移动。";
 "O certificado de {} sai deste iPhone. O arquivo .pfx que você tem continua onde estava, e os PDFs já assinados continuam válidos." = "{} 的证书将从这台 iPhone 中移除。你的 .pfx 文件仍在原处，已签名的 PDF 仍然有效。";
 "O certificado de {} sai do Prumo. O arquivo original (.pfx) que você tem continua onde estava, e os PDFs já assinados continuam válidos." = "{} 的证书将从 Prumo 中移除。你持有的原始文件（.pfx）仍在原处，已签名的 PDF 仍然有效。";
 "O certificado fica nas Chaves do iPhone, só neste aparelho (não vai para o iCloud nem para backups). A senha do arquivo não é gravada; cada assinatura pede o Face ID ou o código, exigido pelo próprio iOS para usar a chave. Se o código do iPhone for removido, o iOS apaga a chave: adicione o certificado de novo. Certificado A3 (token ou cartão) não funciona no iPhone: use o Prumo para Windows, que liga o token pelo Windows." = "证书保存在 iPhone 的钥匙串中，仅限此设备（不会进入 iCloud，也不会进入备份）。文件密码不会被保存；每次签名都会要求面容 ID 或密码，这是 iOS 本身为使用密钥而要求的。如果移除 iPhone 密码，iOS 会删除密钥：请重新添加证书。A3 证书（令牌或卡）不能在 iPhone 上使用：请使用 Windows 版 Prumo，它通过 Windows 连接令牌。";
@@ -899,6 +907,7 @@
 "Por exemplo, o nome do cliente ou o número do processo." = "例如客户的姓名或案件编号。";
 "Por segurança, não há como ver a senha. Dá para desfazer o bloqueio apagando a senha dos ajustes do Prumo: o passo a passo está no LEIA-ME (seção “Esqueci a senha do Prumo”). Os PDFs não são afetados: continuam na pasta da biblioteca, visíveis no Explorador de Arquivos." = "出于安全考虑，无法查看密码。可以从 Prumo 的设置中删除密码来取消锁定：步骤见 README（“忘记 Prumo 密码”一节）。PDF 不受影响：它们仍在资料库文件夹中，可在文件资源管理器中看到。";
 "Posição" = "位置";
+"Posição do carimbo" = "印章位置";
 "Posição e formato" = "位置和格式";
 "Precisão máxima (bem mais lento)" = "最高精度（慢很多）";
 "Preencher formulário" = "填写表单";
@@ -1107,6 +1116,7 @@
 "Uma cópia completa (PDFs, pastas e favoritos) numa pasta comum, por exemplo num pendrive ou HD externo." = "完整副本（PDF、文件夹和收藏）保存在普通文件夹中，例如 U 盘或外置硬盘。";
 "Usar OCR agora?" = "现在进行 OCR？";
 "Usar caixas de texto" = "使用文本框";
+"Usar esta posição como padrão neste documento" = "将此位置设为此文档的默认位置";
 "Usar o iCloud Drive…" = "使用 iCloud 云盘…";
 "Usar o {}" = "使用 {}";
 "Usar outra pasta…" = "使用其他文件夹…";
@@ -1126,6 +1136,7 @@
 "Ver detalhes do PDF" = "查看 PDF 详细信息";
 "Verde" = "绿色";
 "Verificando…" = "正在检查…";
+"Verificável em: {}" = "可在此验证：{}";
 "Vermelho" = "红色";
 "Volta o PDF ao que era antes da última mudança, feita aqui ou em outra tela" = "将 PDF 恢复到上次更改（在此处或其他界面所做）之前的状态";
 "Volta o arquivo para como estava antes da última mudança nas páginas" = "将文件恢复到上次更改页面之前的状态";
