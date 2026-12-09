@@ -195,7 +195,7 @@ final class AppFlow: ObservableObject {
     // MARK: - Arquivos vindos de outros apps
 
     func handleIncoming(url: URL, library: Library = .shared) {
-        importPDFs([url], library: library, ask: { [weak self] in self?.incomingAsk = $0 }) { [weak self] imported in
+        importPDFs([url], library: library, ask: { [weak self] pending in self?.incomingAsk = pending }) { [weak self] imported in
             guard let self else { return }
             if let first = imported.first {
                 self.popToRoot()

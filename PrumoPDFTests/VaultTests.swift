@@ -127,8 +127,10 @@ final class VaultTests: XCTestCase {
         }
 
         // desligar: tudo volta a ser PDF comum e o arquivo de chaves some
-        XCTAssertFalse(try await again.checkVaultPassword("senha errada qualquer"))
-        XCTAssertTrue(try await again.checkVaultPassword(password))
+        let wrong = try await again.checkVaultPassword("senha errada qualquer")
+        let right = try await again.checkVaultPassword(password)
+        XCTAssertFalse(wrong)
+        XCTAssertTrue(right)
         let back = try await again.migrateFromVault { _, _, _ in }
         XCTAssertEqual(back, 3)
         let plain = try FileManager.default.contentsOfDirectory(atPath: docs.path).filter { !$0.hasPrefix(".") }.sorted()

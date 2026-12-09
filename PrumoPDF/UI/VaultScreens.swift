@@ -211,8 +211,11 @@ struct VaultUnlockView: View {
         working = true
         message = nil
         Task {
-            let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
-                do { return .success(byRecovery ? try v.unlock(recovery: secret) : try v.unlock(password: secret)) }
+            let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) { () -> Result<Bool, Error> in
+                do {
+                    let ok = try byRecovery ? v.unlock(recovery: secret) : v.unlock(password: secret)
+                    return .success(ok)
+                }
                 catch { return .failure(error) }
             }.value
             working = false
@@ -540,7 +543,8 @@ struct VaultSetupSheet: View {
         let device = useDeviceKey
         Task {
             do {
-                let master = device ? try? prepared.masterCopy() : nil
+                var master: Data?
+                if device { master = try? prepared.masterCopy() }
                 let n = try await library.migrateToVault(prepared) { k, total, name in
                     progressValue = Double(k) / Double(max(total, 1))
                     progressText = LF("{} de {}: {}", k, total, name)

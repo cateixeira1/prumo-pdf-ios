@@ -927,7 +927,7 @@ final class Library: ObservableObject {
         let backup = versionURL(item)
         let sealedVault = vault
         let tmp = newTempURL()
-        let data: Data? = try await Task.detached(priority: .userInitiated) {
+        let data: Data? = try await Task.detached(priority: .userInitiated) { () throws -> Data? in
             let doc = try PDFOps.open(url)
             try change(doc)
             let fm = FileManager.default
@@ -1160,9 +1160,10 @@ final class Library: ObservableObject {
     func prepareVault(password: String) async throws -> (vault: PrumoVault, recovery: String) {
         let dir = tempDir.appendingPathComponent("cofre-novo-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
-        return try await Task.detached(priority: .userInitiated) {
+        let created = try await Task.detached(priority: .userInitiated) { () throws -> (PrumoVault, String) in
             try PrumoVault.create(metaDir: dir, password: password)
         }.value
+        return (vault: created.0, recovery: created.1)
     }
 
     /// Liga o cofre nesta biblioteca (o mesmo formato e o mesmo resultado do Windows): cada PDF vira `.prumo`,
@@ -1239,7 +1240,7 @@ final class Library: ObservableObject {
     func checkVaultPassword(_ password: String) async throws -> Bool {
         guard let v = vault else { return false }
         let keyfile = v.keyfile
-        return try await Task.detached(priority: .userInitiated) {
+        return try await Task.detached(priority: .userInitiated) { () throws -> Bool in
             try PrumoVault.load(keyfile).unlock(password: password)
         }.value
     }
