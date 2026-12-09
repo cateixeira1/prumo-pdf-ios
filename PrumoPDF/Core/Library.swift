@@ -60,11 +60,33 @@ struct DocMeta: Codable, Hashable {
 
 struct PDFItem: Identifiable, Hashable {
     let id: String
-    let url: URL
+    /// O arquivo na biblioteca: o PDF ou, com o cofre, o `.prumo` cifrado.
+    let fileURL: URL
+    /// Com o cofre: onde fica a cópia decifrada, só dentro do Prumo (ver VaultWorkspace).
+    let workURL: URL?
     let relativePath: String
     let size: Int64
     let modified: Date
     var meta: DocMeta
+
+    init(id: String, url: URL, relativePath: String, size: Int64, modified: Date, meta: DocMeta, workURL: URL? = nil) {
+        self.id = id
+        self.fileURL = url
+        self.workURL = workURL
+        self.relativePath = relativePath
+        self.size = size
+        self.modified = modified
+        self.meta = meta
+    }
+
+    /// O PDF para ler. Com o cofre, a cópia decifrada (feita na hora, se ainda não existir).
+    var url: URL {
+        guard let w = workURL else { return fileURL }
+        return VaultWorkspace.shared.materialize(sealed: fileURL, work: w)
+    }
+
+    /// O endereço do PDF sem decifrar nada agora (miniaturas: a cópia é feita em segundo plano).
+    var peekURL: URL { workURL ?? fileURL }
 
     var name: String { ((relativePath as NSString).lastPathComponent as NSString).deletingPathExtension }
     var folder: String { (relativePath as NSString).deletingLastPathComponent }
@@ -133,6 +155,17 @@ final class Library: ObservableObject {
     private var texts: [String: String] = [:]
     private var analysisTask: Task<Void, Never>?
     private let fm = FileManager.default
+    /// Cofre da biblioteca (ver Vault.swift): nil sem cofre. Trancado, a biblioteca fica vazia na tela.
+    @Published private(set) var vault: PrumoVault?
+    /// Mudou o estado do cofre (trancou, destrancou): a tela de destravar observa isto.
+    @Published private(set) var vaultLocked = false
+    /// Quantos PDFs soltos o cofre cifrou na última leitura (vindos do app Arquivos ou de outro aparelho).
+    private(set) var straysSealed = 0
+    /// O arquivo de chaves está na pasta mas não pôde ser lido (danificado, versão mais nova): nada é mostrado.
+    @Published private(set) var vaultProblem: String?
+    /// Desligando o cofre: os PDFs já decifrados não podem ser cifrados de novo pela leitura da pasta.
+    private var unsealing = false
+    let workspaceDir: URL
 
     /// `baseDirectory` existe para os testes; no app usa as pastas padrão do sistema.
     init(baseDirectory: URL? = nil, libraryFolder: URL? = nil) {
@@ -151,6 +184,8 @@ final class Library: ObservableObject {
             tempDir = fm.temporaryDirectory.appendingPathComponent("PrumoPDF", isDirectory: true)
         }
         versionsDir = supportDir.appendingPathComponent("Versions", isDirectory: true)
+        workspaceDir = supportDir.appendingPathComponent("Cofre aberto", isDirectory: true)
+        VaultWorkspace.shared.configure(dir: workspaceDir)
         root = localRoot
         metaURL = supportDir.appendingPathComponent("library.json")
         for dir in [localRoot, supportDir, versionsDir, textCacheDir, tempDir] {
@@ -163,6 +198,7 @@ final class Library: ObservableObject {
         } else if baseDirectory == nil {
             openSavedCloudFolder()
         }
+        detectVault()
         loadMeta()
         reload()
     }
@@ -227,6 +263,7 @@ final class Library: ObservableObject {
         syncSnap = [:]
         knownPaths = []
         inFlight = []
+        detectVault()
         loadMeta()
         reload()
     }
@@ -236,6 +273,7 @@ final class Library: ObservableObject {
     /// Com `bringLocal`, os PDFs deste iPhone vão para lá (sem duplicar) e saem do iPhone.
     @discardableResult
     func useCloudFolder(_ picked: URL, bringLocal: Bool) throws -> RestoreResult {
+        if bringLocal, vault != nil { throw Self.vaultMoveBlocked }
         guard picked.startAccessingSecurityScopedResource() || fm.isReadableFile(atPath: picked.path) else {
             throw UserFacingError(L("O app Arquivos não deu acesso a essa pasta. Escolha outra (por exemplo, no iCloud Drive)."))
         }
@@ -262,6 +300,7 @@ final class Library: ObservableObject {
         switchRoot(to: folder)
         var result = RestoreResult()
         if bringLocal, previous.standardizedFileURL != folder.standardizedFileURL {
+            if vault?.isUnlocked == false { throw Self.vaultTargetLocked }
             result = try restore(from: previous)
             if wasLocal { try removeCopiedFiles(from: previous) }
         }
@@ -272,6 +311,7 @@ final class Library: ObservableObject {
     /// (os da nuvem continuam lá).
     @discardableResult
     func useLocalStorage(bringCloud: Bool) throws -> RestoreResult {
+        if bringCloud, vault != nil { throw Self.vaultMoveBlocked }
         let previous = root
         switchRoot(to: localRoot)
         var result = RestoreResult()
@@ -284,6 +324,14 @@ final class Library: ObservableObject {
         UserDefaults.standard.removeObject(forKey: Self.cloudSubfolderKey)
         cloudProblem = nil
         return result
+    }
+
+    static var vaultMoveBlocked: UserFacingError {
+        UserFacingError(L("Com o cofre ligado, os PDFs não podem ser levados para outra pasta. Desligue o cofre antes (Ajustes › Cofre) ou mude de pasta sem levar os PDFs."))
+    }
+
+    static var vaultTargetLocked: UserFacingError {
+        UserFacingError(L("A pasta escolhida tem um cofre do Prumo. Os PDFs deste iPhone continuam aqui: destranque o cofre e use Ajustes › Restaurar… para trazê-los."))
     }
 
     /// Apaga do iPhone os PDFs que já estão na biblioteca nova (conferindo o conteúdo de cada um).
@@ -320,7 +368,16 @@ final class Library: ObservableObject {
     // MARK: - Leitura
 
     func reload() {
+        if vaultProblem != nil || vault?.isUnlocked == false {   // cofre trancado: nada é lido nem gravado
+            vaultLocked = true
+            items = []
+            folders = []
+            return
+        }
+        vaultLocked = false
+        if vault != nil { sealStrays() }
         syncFromDisk()
+        let ext = docExt
         var files: [(url: URL, rel: String, size: Int64, modified: Date)] = []
         var dirs: [String] = []
         var downloading = Set<String>()
@@ -334,7 +391,7 @@ final class Library: ObservableObject {
                 let name = url.lastPathComponent
                 if name.hasPrefix(".") {
                     // PDF do iCloud que ainda não veio para o aparelho: ".Nome.pdf.icloud".
-                    if name.hasSuffix(".pdf.icloud") {
+                    if name.hasSuffix(".\(ext).icloud") {
                         let real = url.deletingLastPathComponent()
                             .appendingPathComponent(String(name.dropFirst().dropLast(".icloud".count)))
                         try? fm.startDownloadingUbiquitousItem(at: real)
@@ -345,7 +402,7 @@ final class Library: ObservableObject {
                 }
                 let values = try? url.resourceValues(forKeys: Set(keys))
                 let isDir = values?.isDirectory ?? false
-                if !isDir, url.pathExtension.lowercased() == "pdf",
+                if !isDir, url.pathExtension.lowercased() == ext,
                    let status = values?.ubiquitousItemDownloadingStatus, status != .current {
                     try? fm.startDownloadingUbiquitousItem(at: url)
                     downloading.insert(rel)
@@ -356,8 +413,9 @@ final class Library: ObservableObject {
                     continue
                 }
                 if isDir {
+                    if rel == Self.sharedFolder || rel.hasPrefix(Self.sharedFolder + "/") { en.skipDescendants(); continue }
                     dirs.append(rel)
-                } else if url.pathExtension.lowercased() == "pdf" {
+                } else if url.pathExtension.lowercased() == ext {
                     files.append((url, rel, Int64(values?.fileSize ?? 0), values?.contentModificationDate ?? Date()))
                 }
             }
@@ -374,13 +432,21 @@ final class Library: ObservableObject {
         for f in files {
             let meta = byPath[f.rel] ?? newSharedMeta(path: f.rel, usedIDs: &usedIDs)
             newMetas[meta.id] = meta
+            var work: URL?
+            if vault != nil {
+                let w = VaultWorkspace.shared.workURL(id: meta.id, name: (f.url.lastPathComponent as NSString).deletingPathExtension)
+                VaultWorkspace.shared.register(work: w, sealed: f.url)
+                work = w
+            }
             newItems.append(PDFItem(id: meta.id, url: f.url, relativePath: f.rel, size: f.size,
-                                    modified: f.modified, meta: meta))
+                                    modified: f.modified, meta: meta, workURL: work))
         }
-        // Metadados de arquivos que não existem mais: apaga versões e cache de texto.
+        // Metadados de arquivos que não existem mais: apaga versões, cache de texto e a cópia de trabalho.
         for (id, _) in metas where newMetas[id] == nil {
             try? fm.removeItem(at: versionsDir.appendingPathComponent("\(id).pdf"))
+            try? fm.removeItem(at: versionsDir.appendingPathComponent("\(id).\(PrumoVault.ext)"))
             try? fm.removeItem(at: textCacheDir.appendingPathComponent("\(id).txt"))
+            VaultWorkspace.shared.forget(id: id)
             texts[id] = nil
         }
         let changed = newMetas != metas
@@ -470,7 +536,11 @@ final class Library: ObservableObject {
 
     private func text(for id: String) -> String {
         if let t = texts[id] { return t }
-        let t = (try? String(contentsOf: textCacheDir.appendingPathComponent("\(id).txt"), encoding: .utf8)) ?? ""
+        var raw = (try? Data(contentsOf: textCacheDir.appendingPathComponent("\(id).txt"))) ?? Data()
+        if raw.starts(with: Data("PRL1".utf8)) {           // texto extraído de PDF do cofre: cifrado
+            raw = (try? vault?.openLocal(raw, purpose: "texto")) ?? Data()
+        }
+        let t = String(decoding: raw, as: UTF8.self)
         texts[id] = t
         return t
     }
@@ -484,18 +554,23 @@ final class Library: ObservableObject {
     private func scheduleAnalysis() {
         let pending = items
             .filter { $0.meta.signature != Self.signature(size: $0.size, modified: $0.modified) }
-            .map { (id: $0.id, url: $0.url, sig: Self.signature(size: $0.size, modified: $0.modified)) }
+            .map { (id: $0.id, url: $0.peekURL, sig: Self.signature(size: $0.size, modified: $0.modified)) }
         guard !pending.isEmpty else { return }
         analysisTask?.cancel()
         isAnalyzing = true
         let cacheDir = textCacheDir
+        let v = vault
         analysisTask = Task.detached(priority: .utility) { [weak self] in
             for job in pending {
                 if Task.isCancelled { return }
-                let analysis = autoreleasepool { Analyzer.analyze(url: job.url) }
+                let analysis = autoreleasepool { Analyzer.analyze(url: VaultWorkspace.shared.ensure(work: job.url)) }
                 let folded = Library.fold(analysis?.text ?? "")
-                try? folded.write(to: cacheDir.appendingPathComponent("\(job.id).txt"),
-                                  atomically: true, encoding: .utf8)
+                var raw = Data(folded.utf8)
+                if let v {                                   // o texto extraído também fica cifrado
+                    guard let sealed = try? v.sealLocal(raw, purpose: "texto") else { continue }
+                    raw = sealed
+                }
+                try? raw.write(to: cacheDir.appendingPathComponent("\(job.id).txt"), options: .atomic)
                 await self?.applyAnalysis(id: job.id, signature: job.sig, analysis: analysis, folded: folded)
             }
             await self?.finishAnalysis()
@@ -525,18 +600,27 @@ final class Library: ObservableObject {
     // MARK: - Metadados
 
     private func loadMeta() {
-        guard let data = try? Data(contentsOf: metaURL),
-              let list = try? JSONDecoder().decode([DocMeta].self, from: data) else { return }
+        guard var data = try? Data(contentsOf: metaURL) else { return }
+        if data.starts(with: Data("PRL1".utf8)) {          // com o cofre, os metadados deste aparelho também são cifrados
+            guard let plain = try? vault?.openLocal(data, purpose: "biblioteca") else { return }
+            data = plain
+        }
+        guard let list = try? JSONDecoder().decode([DocMeta].self, from: data) else { return }
         metas = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
     func saveMeta() {
+        if vaultProblem != nil || vault?.isUnlocked == false { return }     // trancado: não grava nada
         if syncFromDisk() {
             for i in items.indices { if let m = metas[items[i].id] { items[i].meta = m } }
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        guard let data = try? encoder.encode(Array(metas.values)) else { return }
+        guard var data = try? encoder.encode(Array(metas.values)) else { return }
+        if let v = vault {
+            guard let sealed = try? v.sealLocal(data, purpose: "biblioteca") else { return }
+            data = sealed
+        }
         try? data.write(to: metaURL, options: .atomic)
         BackupPolicy.apply(to: metaURL)
         writeShared()
@@ -589,13 +673,14 @@ final class Library: ObservableObject {
         return String(s.prefix(150))
     }
 
-    func uniqueURL(folder: String, baseName: String) -> URL {
+    func uniqueURL(folder: String, baseName: String, ext explicitExt: String? = nil) -> URL {
         let dir = folderURL(folder)
         let clean = Self.sanitize(baseName)
-        var candidate = dir.appendingPathComponent("\(clean).pdf")
+        let ext = explicitExt ?? docExt
+        var candidate = dir.appendingPathComponent("\(clean).\(ext)")
         var n = 2
         while fm.fileExists(atPath: candidate.path) {
-            candidate = dir.appendingPathComponent("\(clean) (\(n)).pdf")
+            candidate = dir.appendingPathComponent("\(clean) (\(n)).\(ext)")
             n += 1
         }
         return candidate
@@ -644,13 +729,14 @@ final class Library: ObservableObject {
 
     func rename(_ item: PDFItem, to newName: String) throws {
         let clean = Self.sanitize(newName)
-        let dest = folderURL(item.folder).appendingPathComponent("\(clean).pdf")
-        guard dest.path != item.url.path else { return }
+        let dest = folderURL(item.folder).appendingPathComponent("\(clean).\(docExt)")
+        guard dest.path != item.fileURL.path else { return }
         if fm.fileExists(atPath: dest.path),
-           dest.path.lowercased() != item.url.path.lowercased() {
+           dest.path.lowercased() != item.fileURL.path.lowercased() {
             throw UserFacingError(LF("Já existe um PDF chamado “{}” nesta pasta.", clean))
         }
-        try fm.moveItem(at: item.url, to: dest)
+        try fm.moveItem(at: item.fileURL, to: dest)
+        VaultWorkspace.shared.forget(id: item.id)
         updateMeta(item.id) { $0.path = self.relativePath(of: dest) }
         reload()
     }
@@ -658,7 +744,7 @@ final class Library: ObservableObject {
     func move(_ items: [PDFItem], toFolder folder: String) throws {
         for item in items where item.folder != folder {
             let dest = uniqueURL(folder: folder, baseName: item.name)
-            try fm.moveItem(at: item.url, to: dest)
+            try fm.moveItem(at: item.fileURL, to: dest)
             BackupPolicy.apply(to: dest)
             metas[item.id]?.path = relativePath(of: dest)
         }
@@ -668,7 +754,8 @@ final class Library: ObservableObject {
 
     func delete(_ items: [PDFItem]) throws {
         for item in items {
-            try fm.removeItem(at: item.url)
+            try fm.removeItem(at: item.fileURL)
+            VaultWorkspace.shared.forget(id: item.id)
         }
         reload()
     }
@@ -676,7 +763,7 @@ final class Library: ObservableObject {
     @discardableResult
     func duplicate(_ item: PDFItem) throws -> PDFItem? {
         let dest = uniqueURL(folder: item.folder, baseName: LF("{} (cópia)", item.name))
-        try fm.copyItem(at: item.url, to: dest)
+        try copyDocument(item, to: dest)
         return register(dest) { _ in }
     }
 
@@ -686,7 +773,7 @@ final class Library: ObservableObject {
         var out: [PDFItem] = []
         for item in items {
             let dest = uniqueURL(folder: folder, baseName: item.name)
-            try fm.copyItem(at: item.url, to: dest)
+            try copyDocument(item, to: dest)
             let isOCR = item.meta.isOCRResult
             if let copy = register(dest, configure: { $0.isOCRResult = isOCR }) { out.append(copy) }
         }
@@ -703,7 +790,11 @@ final class Library: ObservableObject {
             guard url.pathExtension.lowercased() == "pdf" || PDFDocument(url: url) != nil else { continue }
             let dest = uniqueURL(folder: folder, baseName: url.deletingPathExtension().lastPathComponent)
             do {
-                try fm.copyItem(at: url, to: dest)
+                if vault != nil {
+                    try writeDocument(try Data(contentsOf: url), to: dest, name: url.lastPathComponent)
+                } else {
+                    try fm.copyItem(at: url, to: dest)
+                }
                 BackupPolicy.apply(to: dest)
                 paths.append(relativePath(of: dest))
             } catch {
@@ -720,6 +811,13 @@ final class Library: ObservableObject {
     /// Registra um arquivo recém-gravado na biblioteca.
     @discardableResult
     private func register(_ url: URL, configure: (inout DocMeta) -> Void) -> PDFItem? {
+        // No cofre: quem gravou direto na pasta (com o nome .prumo de uniqueURL) deixou o PDF sem cifra.
+        if vault != nil, !PrumoVault.isSealed(url: url) {
+            guard let data = try? Data(contentsOf: url), (try? writeDocument(data, to: url)) != nil else {
+                try? fm.removeItem(at: url)
+                return nil
+            }
+        }
         BackupPolicy.apply(to: url)
         var meta = DocMeta(path: relativePath(of: url))
         configure(&meta)
@@ -733,9 +831,19 @@ final class Library: ObservableObject {
     func save(newDocument doc: PDFDocument, name: String, folder: String,
               configure: @escaping (inout DocMeta) -> Void = { _ in }) async throws -> PDFItem {
         let dest = uniqueURL(folder: folder, baseName: name)
-        try await Task.detached(priority: .userInitiated) {
-            try PDFOps.write(doc, to: dest)
-        }.value
+        if vault != nil {
+            // o PDF é montado num arquivo temporário do Prumo e só entra na biblioteca cifrado
+            let tmp = newTempURL()
+            try await Task.detached(priority: .userInitiated) {
+                try PDFOps.write(doc, to: tmp)
+            }.value
+            defer { try? fm.removeItem(at: tmp) }
+            try writeDocument(try Data(contentsOf: tmp), to: dest, name: name + ".pdf")
+        } else {
+            try await Task.detached(priority: .userInitiated) {
+                try PDFOps.write(doc, to: dest)
+            }.value
+        }
         guard let item = register(dest, configure: configure) else {
             throw UserFacingError(L("O arquivo foi salvo, mas não apareceu na biblioteca."))
         }
@@ -745,7 +853,7 @@ final class Library: ObservableObject {
     func save(newData data: Data, name: String, folder: String,
               configure: @escaping (inout DocMeta) -> Void = { _ in }) throws -> PDFItem {
         let dest = uniqueURL(folder: folder, baseName: name)
-        try data.write(to: dest, options: .atomic)
+        try writeDocument(data, to: dest, name: name + ".pdf")
         guard let item = register(dest, configure: configure) else {
             throw UserFacingError(L("O arquivo foi salvo, mas não apareceu na biblioteca."))
         }
@@ -756,7 +864,12 @@ final class Library: ObservableObject {
     func adopt(fileAt tmp: URL, name: String, folder: String,
                configure: (inout DocMeta) -> Void = { _ in }) throws -> PDFItem {
         let dest = uniqueURL(folder: folder, baseName: name)
-        try fm.moveItem(at: tmp, to: dest)
+        if vault != nil {
+            try writeDocument(try Data(contentsOf: tmp), to: dest, name: name + ".pdf")
+            try? fm.removeItem(at: tmp)
+        } else {
+            try fm.moveItem(at: tmp, to: dest)
+        }
         guard let item = register(dest, configure: configure) else {
             throw UserFacingError(L("O arquivo foi salvo, mas não apareceu na biblioteca."))
         }
@@ -781,22 +894,33 @@ final class Library: ObservableObject {
     /// (destaques, corte, numeração), então o aviso de revisão do OCR continua valendo.
     func modify(_ item: PDFItem, keepReview: Bool = false, change: @escaping (PDFDocument) throws -> Void) async throws {
         let url = item.url
-        let backup = versionsDir.appendingPathComponent("\(item.id).pdf")
-        try await Task.detached(priority: .userInitiated) {
+        let file = item.fileURL
+        let backup = versionURL(item)
+        let sealedVault = vault
+        let tmp = newTempURL()
+        let data: Data? = try await Task.detached(priority: .userInitiated) {
             let doc = try PDFOps.open(url)
             try change(doc)
             let fm = FileManager.default
             try? fm.removeItem(at: backup)
-            try fm.copyItem(at: url, to: backup)
-            try PDFOps.write(doc, to: url)
+            try fm.copyItem(at: file, to: backup)
+            if sealedVault == nil {
+                try PDFOps.write(doc, to: url)
+                return nil
+            }
+            try PDFOps.write(doc, to: tmp)
+            defer { try? fm.removeItem(at: tmp) }
+            return try Data(contentsOf: tmp)
         }.value
+        if let data { try writeDocument(data, to: file, item: item) }
         finishModify(item, backup: backup, keepReview: keepReview)
     }
 
     /// Troca o conteúdo do arquivo por dados prontos (numerar páginas, resumo), com "Desfazer".
     func replaceContents(_ item: PDFItem, with data: Data, keepReview: Bool = true) async throws {
-        let url = item.url
-        let backup = versionsDir.appendingPathComponent("\(item.id).pdf")
+        let url = item.fileURL
+        let backup = versionURL(item)
+        let plain = vault == nil
         try await Task.detached(priority: .userInitiated) {
             guard let check = PDFDocument(data: data), check.pageCount > 0 else {
                 throw UserFacingError(L("O PDF gerado não pôde ser conferido; nada foi alterado."))
@@ -804,10 +928,12 @@ final class Library: ObservableObject {
             let fm = FileManager.default
             try? fm.removeItem(at: backup)
             try fm.copyItem(at: url, to: backup)
+            guard plain else { return }
             let tmp = url.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).tmp.pdf")
             try data.write(to: tmp)
             _ = try fm.replaceItemAt(url, withItemAt: tmp)
         }.value
+        if !plain { try writeDocument(data, to: url, item: item) }
         finishModify(item, backup: backup, keepReview: keepReview)
     }
 
@@ -820,9 +946,9 @@ final class Library: ObservableObject {
     }
 
     private func finishModify(_ item: PDFItem, backup: URL, keepReview: Bool) {
-        BackupPolicy.apply(to: item.url)
+        BackupPolicy.apply(to: item.fileURL)
         BackupPolicy.apply(to: backup)
-        ThumbnailCache.shared.invalidate(url: item.url)
+        ThumbnailCache.shared.invalidate(url: item.peekURL)
         updateMeta(item.id) {
             $0.hasUndo = true
             $0.signature = nil
@@ -842,18 +968,24 @@ final class Library: ObservableObject {
         if let i = items.firstIndex(where: { $0.id == id }), let m = metas[id] { items[i].meta = m }
     }
 
+    /// Versão anterior (para o Desfazer): uma cópia do arquivo da biblioteca. No cofre, a cópia do `.prumo`
+    /// (continua cifrada, como no Windows).
+    func versionURL(_ item: PDFItem) -> URL {
+        versionsDir.appendingPathComponent("\(item.id).\(item.fileURL.pathExtension.lowercased())")
+    }
+
     func canUndo(_ item: PDFItem) -> Bool {
-        item.meta.hasUndo && fm.fileExists(atPath: versionsDir.appendingPathComponent("\(item.id).pdf").path)
+        item.meta.hasUndo && fm.fileExists(atPath: versionURL(item).path)
     }
 
     func undo(_ item: PDFItem) throws {
-        let backup = versionsDir.appendingPathComponent("\(item.id).pdf")
+        let backup = versionURL(item)
         guard fm.fileExists(atPath: backup.path) else {
             throw UserFacingError(L("Não há alteração para desfazer."))
         }
-        _ = try fm.replaceItemAt(item.url, withItemAt: backup)
-        BackupPolicy.apply(to: item.url)
-        ThumbnailCache.shared.invalidate(url: item.url)
+        _ = try fm.replaceItemAt(item.fileURL, withItemAt: backup)
+        BackupPolicy.apply(to: item.fileURL)
+        ThumbnailCache.shared.invalidate(url: item.peekURL)
         updateMeta(item.id) {
             $0.hasUndo = false
             $0.signature = nil
@@ -872,6 +1004,295 @@ final class Library: ObservableObject {
 
     func newTempURL(_ name: String = UUID().uuidString) -> URL {
         tempDir.appendingPathComponent("\(name).pdf")
+    }
+
+    // MARK: - Cofre (ver Vault.swift e VaultSession.swift)
+
+    /// Extensão dos documentos da biblioteca: "pdf" ou, com o cofre, "prumo".
+    var docExt: String { vault == nil ? "pdf" : PrumoVault.ext }
+
+    var vaultMetaDir: URL { root.appendingPathComponent(Self.sharedFolder, isDirectory: true) }
+
+    /// Lê o arquivo de chaves da pasta da biblioteca (se houver). O cofre começa trancado.
+    func detectVault() {
+        vaultProblem = nil
+        let metaDir = vaultMetaDir
+        guard PrumoVault.exists(metaDir: metaDir) else {
+            vault = nil
+            vaultLocked = false
+            VaultWorkspace.shared.set(nil)
+            return
+        }
+        do {
+            let v = try PrumoVault.load(PrumoVault.keyfileURL(metaDir: metaDir))
+            if let old = vault, old.vaultID == v.vaultID { return }        // o mesmo cofre: continua como está
+            vault = v
+            vaultLocked = true
+            VaultWorkspace.shared.set(v)
+        } catch {
+            vault = nil
+            vaultLocked = true
+            vaultProblem = (error as? UserFacingError)?.message ?? L("Não foi possível ler o arquivo de chaves do cofre.")
+            VaultWorkspace.shared.set(nil)
+        }
+    }
+
+    /// O cofre foi destrancado (senha, chave de recuperação ou Face ID): lê os metadados e a pasta.
+    func vaultUnlocked() {
+        guard let v = vault, v.isUnlocked else { return }
+        VaultWorkspace.shared.set(v)
+        texts = [:]
+        loadMeta()
+        reload()
+    }
+
+    /// Tranca o cofre: apaga as cópias decifradas, o texto lido e a lista da tela.
+    func lockVault() {
+        guard let v = vault else { return }
+        analysisTask?.cancel()
+        isAnalyzing = false
+        v.lockNow()
+        VaultWorkspace.shared.wipe()
+        ThumbnailCache.shared.clear()
+        texts = [:]
+        metas = [:]
+        reload()
+    }
+
+    /// Grava um documento na biblioteca. Com o cofre, cifrado e conferido (o arquivo cifrado é aberto de novo e
+    /// comparado) antes de gravar; os metadados cifrados levam o nome original, como no Windows. Com `item`, o
+    /// nome e a data de entrada continuam os do arquivo anterior e a cópia de trabalho é atualizada.
+    func writeDocument(_ data: Data, to dest: URL, name: String? = nil, item: PDFItem? = nil,
+                       modified: Date? = nil) throws {
+        guard let v = vault else {
+            try data.write(to: dest, options: .atomic)
+            return
+        }
+        var meta: [String: Any] = [:]
+        if let item, let old = v.meta(of: item.fileURL) {
+            for k in ["name", "added", "zone"] { meta[k] = old[k] }
+        }
+        if meta["name"] == nil {
+            meta["name"] = name ?? ((dest.lastPathComponent as NSString).deletingPathExtension + ".pdf")
+        }
+        meta["modified"] = Int((modified ?? Date()).timeIntervalSince1970)
+        if meta["added"] == nil { meta["added"] = Int(Date().timeIntervalSince1970) }
+        let sealed = try v.seal(data, meta: meta)
+        guard (try? v.open(sealed).data) == data else {
+            throw UserFacingError(L("Não foi possível conferir a cópia cifrada. Nada foi alterado."))
+        }
+        try sealed.write(to: dest, options: .atomic)
+        if let w = item?.workURL { VaultWorkspace.shared.refresh(work: w, data: data, sealed: dest) }
+    }
+
+    /// Cópia de um documento dentro da biblioteca (no cofre, a cópia do `.prumo`: continua cifrada).
+    func copyDocument(_ item: PDFItem, to dest: URL) throws {
+        try fm.copyItem(at: item.fileURL, to: dest)
+    }
+
+    /// PDF solto na pasta do cofre (copiado pelo app Arquivos ou vindo de outro aparelho): é cifrado e o original
+    /// some. Os dados dele (favorito etc.) passam para o arquivo cifrado.
+    private func sealStrays() {
+        guard let v = vault, v.isUnlocked, !unsealing else { return }
+        guard let en = fm.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey, .contentModificationDateKey],
+                                     options: [.skipsPackageDescendants]) else { return }
+        var strays: [URL] = []
+        for case let url as URL in en {
+            let rel = relativePath(of: url)
+            let name = url.lastPathComponent
+            let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+            if name.hasPrefix(".") || rel == "Inbox" || rel.hasPrefix("Inbox/") {
+                if isDir { en.skipDescendants() }
+                continue
+            }
+            if !isDir, url.pathExtension.lowercased() == "pdf", !PrumoVault.isSealed(url: url) { strays.append(url) }
+        }
+        for src in strays {
+            let oldRel = relativePath(of: src)
+            let folder = (oldRel as NSString).deletingLastPathComponent
+            let dest = uniqueURL(folder: folder, baseName: src.deletingPathExtension().lastPathComponent)
+            let modified = (try? src.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
+            do {
+                try writeDocument(try Data(contentsOf: src), to: dest, name: src.lastPathComponent, modified: modified)
+                try fm.removeItem(at: src)
+            } catch {
+                try? fm.removeItem(at: dest)
+                continue
+            }
+            if let m = metas.values.first(where: { $0.path.lowercased() == oldRel.lowercased() }) {
+                metas[m.id]?.path = relativePath(of: dest)
+            }
+            straysSealed += 1
+        }
+    }
+
+    /// Cria um cofre novo numa pasta temporária do Prumo, sem mexer na biblioteca. A biblioteca só passa para o
+    /// cofre em `migrateToVault`, depois de a pessoa guardar a chave de recuperação.
+    func prepareVault(password: String) async throws -> (vault: PrumoVault, recovery: String) {
+        let dir = tempDir.appendingPathComponent("cofre-novo-\(UUID().uuidString)", isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        return try await Task.detached(priority: .userInitiated) {
+            try PrumoVault.create(metaDir: dir, password: password)
+        }.value
+    }
+
+    /// Liga o cofre nesta biblioteca (o mesmo formato e o mesmo resultado do Windows): cada PDF vira `.prumo`,
+    /// conferido antes de o original ser apagado; os metadados vão para `.prumo/biblioteca.prumo`, o texto extraído
+    /// e os resumos passam a ser cifrados e as versões para desfazer (em texto comum) são apagadas.
+    /// Devolve quantos PDFs cifrou. Se algo falhar no meio, o cofre já está ligado e os PDFs que faltam são
+    /// cifrados na próxima leitura da pasta.
+    func migrateToVault(_ prepared: PrumoVault, progress: @escaping (Int, Int, String) -> Void) async throws -> Int {
+        guard vault == nil else { throw UserFacingError(L("O cofre já está ligado nesta biblioteca.")) }
+        let master = try prepared.masterCopy()
+        let metaDir = vaultMetaDir
+        try fm.createDirectory(at: metaDir, withIntermediateDirectories: true)
+        let keyfile = PrumoVault.keyfileURL(metaDir: metaDir)
+        if fm.fileExists(atPath: keyfile.path) {
+            throw UserFacingError(L("Esta pasta já tem um cofre do Prumo. Destranque-o com a senha dele."))
+        }
+        reload()
+        let list = items
+        try fm.copyItem(at: prepared.keyfile, to: keyfile)
+        try? fm.removeItem(at: prepared.keyfile.deletingLastPathComponent())
+        prepared.lockNow()
+        let v = try PrumoVault.load(keyfile)
+        guard v.unlock(master: master) else { throw PrumoVault.damaged }
+        analysisTask?.cancel()
+        vault = v
+        vaultLocked = false
+        VaultWorkspace.shared.set(v)
+        let oldShared = vaultMetaDir.appendingPathComponent("library.json")
+        var done = 0
+        for (k, it) in list.enumerated() {
+            progress(k + 1, list.count, it.name)
+            let src = it.fileURL
+            let dest = uniqueURL(folder: it.folder, baseName: it.name)
+            let name = src.lastPathComponent
+            let stem = it.name
+            let meta: [String: Any] = ["name": name, "modified": Int(it.modified.timeIntervalSince1970),
+                                       "added": Int((it.meta.added ?? Date()).timeIntervalSince1970)]
+            try await Task.detached(priority: .userInitiated) {
+                let data = try Data(contentsOf: src)
+                let sealed = try v.seal(data, meta: meta)
+                guard (try? v.open(sealed).data) == data else {
+                    throw UserFacingError(LF("Não foi possível conferir a cópia cifrada de “{}”. Nada foi apagado.", stem))
+                }
+                try sealed.write(to: dest, options: .atomic)
+                try FileManager.default.removeItem(at: src)
+            }.value
+            BackupPolicy.apply(to: dest)
+            metas[it.id]?.path = relativePath(of: dest)
+            metas[it.id]?.hasUndo = false
+            done += 1
+        }
+        sealStrays()
+        // texto extraído: cifrado; versões para desfazer (texto comum): apagadas
+        for f in (try? fm.contentsOfDirectory(at: textCacheDir, includingPropertiesForKeys: nil)) ?? [] {
+            guard let raw = try? Data(contentsOf: f), !raw.starts(with: Data("PRL1".utf8)) else { continue }
+            if let sealed = try? v.sealLocal(raw, purpose: "texto") { try? sealed.write(to: f, options: .atomic) }
+            else { try? fm.removeItem(at: f) }
+        }
+        for f in (try? fm.contentsOfDirectory(at: versionsDir, includingPropertiesForKeys: nil)) ?? [] {
+            try? fm.removeItem(at: f)
+        }
+        Summary.convertStores(root: root, vault: v, seal: true)
+        ThumbnailCache.shared.clear()
+        texts = [:]
+        diskStamp = nil
+        diskEntries = [:]
+        saveMeta()
+        try? fm.removeItem(at: oldShared)
+        reload()
+        return done
+    }
+
+    /// Confere a senha do cofre sem mexer no cofre aberto (para desligar o cofre e ligar o Face ID).
+    func checkVaultPassword(_ password: String) async throws -> Bool {
+        guard let v = vault else { return false }
+        let keyfile = v.keyfile
+        return try await Task.detached(priority: .userInitiated) {
+            try PrumoVault.load(keyfile).unlock(password: password)
+        }.value
+    }
+
+    /// Desliga o cofre (o caminho inverso de migrateToVault, como no Windows): cada `.prumo` volta a ser PDF,
+    /// conferido (SHA-256) antes de o `.prumo` ser apagado; os metadados voltam para `.prumo/library.json`, o
+    /// texto extraído e os resumos voltam a texto comum e, no fim, o arquivo de chaves é apagado. Se algo falhar
+    /// no meio, o cofre continua ligado e os PDFs já decifrados voltam a ser cifrados na próxima leitura.
+    func migrateFromVault(progress: @escaping (Int, Int, String) -> Void) async throws -> Int {
+        guard let v = vault else { return 0 }
+        guard v.isUnlocked else { throw PrumoVault.locked }
+        unsealing = true
+        defer { unsealing = false }
+        reload()
+        analysisTask?.cancel()
+        var targets: [(src: URL, folder: String, id: String?)] = items.map { (src: $0.fileURL, folder: $0.folder, id: Optional($0.id)) }
+        let known = Set(targets.map { $0.src.standardizedFileURL.path })
+        if let en = fm.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsPackageDescendants]) {
+            for case let url as URL in en {
+                let name = url.lastPathComponent
+                if name.hasPrefix(".") {
+                    if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true { en.skipDescendants() }
+                    continue
+                }
+                if url.pathExtension.lowercased() == PrumoVault.ext, !known.contains(url.standardizedFileURL.path),
+                   PrumoVault.isSealed(url: url) {
+                    targets.append((url, (relativePath(of: url) as NSString).deletingLastPathComponent, nil))
+                }
+            }
+        }
+        var done = 0
+        for (k, t) in targets.enumerated() {
+            let stem = t.src.deletingPathExtension().lastPathComponent
+            progress(k + 1, targets.count, stem)
+            let dest = uniqueURL(folder: t.folder, baseName: stem, ext: "pdf")
+            let src = t.src
+            try await Task.detached(priority: .userInitiated) {
+                let fm = FileManager.default
+                let (data, meta) = try v.open(try Data(contentsOf: src))
+                let part = dest.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).part")
+                try data.write(to: part)
+                guard (try? Data(contentsOf: part)).map({ SHA256.hash(data: $0) == SHA256.hash(data: data) }) == true else {
+                    try? fm.removeItem(at: part)
+                    throw UserFacingError(LF("Não foi possível conferir a cópia decifrada de “{}”. Nada foi apagado.", stem))
+                }
+                try fm.moveItem(at: part, to: dest)
+                if let m = meta["modified"] as? Int, m > 0 {
+                    try? fm.setAttributes([.modificationDate: Date(timeIntervalSince1970: TimeInterval(m))], ofItemAtPath: dest.path)
+                }
+                try fm.removeItem(at: src)
+            }.value
+            BackupPolicy.apply(to: dest)
+            if let id = t.id {
+                metas[id]?.path = relativePath(of: dest)
+                metas[id]?.hasUndo = false
+            }
+            done += 1
+        }
+        for f in (try? fm.contentsOfDirectory(at: textCacheDir, includingPropertiesForKeys: nil)) ?? [] {
+            guard let raw = try? Data(contentsOf: f), raw.starts(with: Data("PRL1".utf8)) else { continue }
+            if let plain = try? v.openLocal(raw, purpose: "texto") { try? plain.write(to: f, options: .atomic) }
+            else { try? fm.removeItem(at: f) }
+        }
+        for f in (try? fm.contentsOfDirectory(at: versionsDir, includingPropertiesForKeys: nil)) ?? [] {
+            try? fm.removeItem(at: f)
+        }
+        Summary.convertStores(root: root, vault: v, seal: false)
+        let sealedShared = vaultMetaDir.appendingPathComponent("biblioteca.prumo")
+        VaultDeviceKey.remove(v.vaultID)
+        vault = nil
+        vaultLocked = false
+        VaultWorkspace.shared.set(nil)
+        ThumbnailCache.shared.clear()
+        texts = [:]
+        diskStamp = nil
+        diskEntries = [:]
+        saveMeta()
+        try? fm.removeItem(at: sealedShared)
+        try? fm.removeItem(at: v.keyfile)
+        v.lockNow()
+        reload()
+        return done
     }
 
     // MARK: - Somente para demonstração e testes

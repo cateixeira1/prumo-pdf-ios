@@ -12,8 +12,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
-    MARKETING_VERSION: "1.16.0"
-    CURRENT_PROJECT_VERSION: "17"
+    MARKETING_VERSION: "1.17.0"
+    CURRENT_PROJECT_VERSION: "18"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: ""
     ENABLE_USER_SCRIPT_SANDBOXING: "YES"
@@ -23,6 +23,11 @@ targets:
     platform: iOS
     sources:
       - path: PrumoPDF
+        excludes:
+          - "Vendor/**"
+      # Argon2id para a senha do cofre (phc-winner-argon2, CC0/Apache 2.0): o mesmo cálculo do Windows (argon2-cffi)
+      - path: PrumoPDF/Vendor/Argon2/src
+        compilerFlags: ["-O3", "-DARGON2_NO_THREADS", "-w"]
     info:
       path: PrumoPDF/Info.plist
       properties:
@@ -33,7 +38,7 @@ targets:
         LSRequiresIPhoneOS: true
         # traduzidos em PrumoPDF/Localization/<idioma>.lproj/InfoPlist.strings (scripts/locales/infoplist.json)
         NSCameraUsageDescription: The camera is used to scan documents. The images stay only on this iPhone.
-        NSFaceIDUsageDescription: Face ID unlocks Prumo PDF, if you turn on the lock in Settings, and confirms digital signatures.
+        NSFaceIDUsageDescription: Face ID unlocks Prumo PDF and its vault, if you turn these on in Settings, and confirms digital signatures.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UILaunchScreen: {}
@@ -63,17 +68,27 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: NO
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/PrumoPDF/Vendor/Argon2/include
+        HEADER_SEARCH_PATHS: $(SRCROOT)/PrumoPDF/Vendor/Argon2/include
   PrumoPDFTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: PrumoPDFTests
+        excludes:
+          - "CofreV1/**"
+      # vetores do cofre feitos pelo Prumo para Windows (tests/data/cofre_v1 do projeto do Windows)
+      - path: PrumoPDFTests/CofreV1
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: PrumoPDF
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: br.com.prumopdf.tests
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/PrumoPDF/Vendor/Argon2/include
+        HEADER_SEARCH_PATHS: $(SRCROOT)/PrumoPDF/Vendor/Argon2/include
 schemes:
   PrumoPDF:
     build:

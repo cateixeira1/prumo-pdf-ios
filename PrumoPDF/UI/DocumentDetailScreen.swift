@@ -329,7 +329,7 @@ struct DocumentDetailScreen: View {
 
     private func header(_ item: PDFItem) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            PageThumbnailView(url: item.url, version: item.version, width: 92)
+            PageThumbnailView(url: item.peekURL, version: item.version, width: 92)
                 .frame(width: 92, height: 124)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Color.black.opacity(0.12), lineWidth: 0.5))

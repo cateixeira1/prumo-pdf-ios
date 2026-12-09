@@ -93,3 +93,8 @@ font: {}pt {}; font-family: {}; font-size: {}pt;
 font-weight: {}; color: {}
 ; prumo-kind: {}
 Rect
+# rótulos fixos do formato do cofre (HKDF e AAD), iguais aos do Windows
+cofre-prumo v1 recuperacao
+cofre-prumo v1 controle
+cofre-prumo v1 {}
+cofre-prumo recuperacao

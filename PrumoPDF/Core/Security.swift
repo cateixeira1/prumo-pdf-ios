@@ -12,14 +12,14 @@ extension Library {
         guard !password.isEmpty else { throw UserFacingError(L("Digite uma senha.")) }
         guard let doc = PDFDocument(url: item.url) else { throw UserFacingError(L("Não foi possível abrir o PDF.")) }
         if doc.isLocked { throw UserFacingError(L("Este PDF já tem senha.")) }
-        let dest = uniqueURL(folder: item.folder, baseName: LF("{} - protegido", item.name))
-        let ok = doc.write(to: dest, withOptions: [.userPasswordOption: password, .ownerPasswordOption: password])
-        guard ok else { throw UserFacingError(L("Não foi possível gravar o PDF protegido.")) }
-        reload()
-        guard let new = self.item(path: relativePath(of: dest)) else {
-            throw UserFacingError(L("O arquivo foi salvo, mas não apareceu na biblioteca."))
+        // grava num arquivo temporário do Prumo; adopt põe na biblioteca (cifrado, se o cofre estiver ligado)
+        let tmp = newTempURL()
+        let ok = doc.write(to: tmp, withOptions: [.userPasswordOption: password, .ownerPasswordOption: password])
+        guard ok else {
+            try? FileManager.default.removeItem(at: tmp)
+            throw UserFacingError(L("Não foi possível gravar o PDF protegido."))
         }
-        return new
+        return try adopt(fileAt: tmp, name: LF("{} - protegido", item.name), folder: item.folder)
     }
 
     /// Cópia sem senha (com a senha atual), para fazer OCR, organizar páginas etc.
@@ -33,13 +33,12 @@ extension Library {
         }
         let stripped = AppLanguages.stripSuffix(item.name, template: "{} - protegido")   // i18n: em qualquer idioma
         let base = stripped != item.name ? stripped : LF("{} - sem senha", item.name)
-        let dest = uniqueURL(folder: item.folder, baseName: base)
-        guard plain.write(to: dest) else { throw UserFacingError(L("Não foi possível gravar a cópia sem senha.")) }
-        reload()
-        guard let new = self.item(path: relativePath(of: dest)) else {
-            throw UserFacingError(L("O arquivo foi salvo, mas não apareceu na biblioteca."))
+        let tmp = newTempURL()
+        guard plain.write(to: tmp) else {
+            try? FileManager.default.removeItem(at: tmp)
+            throw UserFacingError(L("Não foi possível gravar a cópia sem senha."))
         }
-        return new
+        return try adopt(fileAt: tmp, name: base, folder: item.folder)
     }
 
     nonisolated static func checkPassword(_ url: URL, _ password: String) -> Bool {
@@ -82,6 +81,12 @@ final class AppLock: ObservableObject {
 
     func lock() {
         if enabled { locked = true }
+    }
+
+    /// A senha do cofre (ou o Face ID dele) já foi pedida: não pede a trava de novo.
+    func unlockedByVault() {
+        locked = false
+        lastError = nil
     }
 
     private var prompting = false

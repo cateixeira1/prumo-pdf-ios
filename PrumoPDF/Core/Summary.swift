@@ -80,8 +80,13 @@ enum Summary {
             .appendingPathComponent("\(key).json")
     }
 
+    /// Com o cofre, os trechos do resumo ficam cifrados (kind "resumo"), como no Windows.
     static func loadStore(root: URL, rel: String) -> Store? {
-        guard let data = try? Data(contentsOf: storeURL(root: root, rel: rel)) else { return nil }
+        guard var data = try? Data(contentsOf: storeURL(root: root, rel: rel)) else { return nil }
+        if PrumoVault.isSealed(data) {
+            guard let opened = try? VaultWorkspace.shared.unlocked?.open(data) else { return nil }
+            data = opened.data
+        }
         return try? JSONDecoder().decode(Store.self, from: data)
     }
 
@@ -90,7 +95,24 @@ enum Summary {
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
-        if let data = try? enc.encode(store) { try? data.write(to: url, options: .atomic) }
+        guard var data = try? enc.encode(store) else { return }
+        if let v = VaultWorkspace.shared.vault {
+            guard let sealed = try? v.seal(data, meta: ["kind": "resumo"]) else { return }
+            data = sealed
+        }
+        try? data.write(to: url, options: .atomic)
+    }
+
+    /// Ao ligar (seal) ou desligar o cofre: cifra ou decifra os trechos guardados dos resumos.
+    static func convertStores(root: URL, vault: PrumoVault, seal: Bool) {
+        let dir = root.appendingPathComponent(".prumo", isDirectory: true).appendingPathComponent("resumos", isDirectory: true)
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        for f in files where f.pathExtension.lowercased() == "json" {
+            guard let raw = try? Data(contentsOf: f), PrumoVault.isSealed(raw) != seal else { continue }
+            let out: Data?
+            if seal { out = try? vault.seal(raw, meta: ["kind": "resumo"]) } else { out = try? vault.open(raw).data }
+            if let out { try? out.write(to: f, options: .atomic) }
+        }
     }
 
     /// Texto selecionado → texto corrido: junta as linhas, refaz palavras hifenizadas e mantém parágrafos.

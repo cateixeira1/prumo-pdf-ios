@@ -146,7 +146,7 @@ struct MergeScreen: View {
             Section {
                 ForEach(chosenItems) { item in
                     HStack(spacing: 12) {
-                        PageThumbnailView(url: item.url, version: item.version, width: 30)
+                        PageThumbnailView(url: item.peekURL, version: item.version, width: 30)
                             .frame(width: 30, height: 40)
                             .clipShape(RoundedRectangle(cornerRadius: 4))
                         VStack(alignment: .leading, spacing: 2) {
@@ -369,6 +369,7 @@ struct SettingsScreen: View {
                         .foregroundStyle(Theme.secondaryText)
                 }
             }
+            VaultSettingsSection()
             SettingsSignatureSection()
             SectionTitle(text: L("Idioma do aplicativo"))
             TileCard {

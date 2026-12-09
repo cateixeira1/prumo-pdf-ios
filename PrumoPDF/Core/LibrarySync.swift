@@ -14,8 +14,11 @@ struct SharedMeta: Equatable {
 extension Library {
     static let sharedFolder = ".prumo"
 
+    /// Sem cofre, `.prumo/library.json`; com o cofre, `.prumo/biblioteca.prumo` (o mesmo JSON, cifrado com
+    /// kind "biblioteca", como no Windows).
     var sharedURL: URL {
-        root.appendingPathComponent(Self.sharedFolder, isDirectory: true).appendingPathComponent("library.json")
+        root.appendingPathComponent(Self.sharedFolder, isDirectory: true)
+            .appendingPathComponent(vault == nil ? "library.json" : "biblioteca.prumo")
     }
 
     private func diskStampNow() -> String? {
@@ -26,8 +29,13 @@ extension Library {
     }
 
     private func readDisk() -> [[String: Any]] {
-        guard let data = try? Data(contentsOf: sharedURL),
-              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+        guard var data = try? Data(contentsOf: sharedURL) else { return [] }
+        if let v = vault {
+            guard PrumoVault.isSealed(data), let opened = try? v.open(data), opened.meta["kind"] as? String == "biblioteca"
+            else { return [] }
+            data = opened.data
+        }
+        guard let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
         return list.filter { ($0["path"] as? String)?.isEmpty == false && ($0["id"] as? String)?.isEmpty == false }
     }
 
@@ -147,8 +155,12 @@ extension Library {
             return r
         }
         for (p, e) in diskEntries where !local.contains(p) && !knownPaths.contains(p) { rows.append(e) }
-        guard let data = try? JSONSerialization.data(withJSONObject: rows, options: [.prettyPrinted, .sortedKeys])
+        guard var data = try? JSONSerialization.data(withJSONObject: rows, options: [.prettyPrinted, .sortedKeys])
         else { return }
+        if let v = vault {
+            guard let sealed = try? v.seal(data, meta: ["kind": "biblioteca"]) else { return }
+            data = sealed
+        }
         let fm = FileManager.default
         try? fm.createDirectory(at: sharedURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         guard (try? data.write(to: sharedURL, options: .atomic)) != nil else { return }

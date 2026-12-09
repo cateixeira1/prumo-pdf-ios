@@ -47,7 +47,7 @@ struct DocTileLabel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                PageThumbnailView(url: item.url, version: item.version, width: 34)
+                PageThumbnailView(url: item.peekURL, version: item.version, width: 34)
                     .frame(width: 34, height: 44)
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)

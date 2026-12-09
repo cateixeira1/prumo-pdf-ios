@@ -26,6 +26,15 @@ final class ThumbnailCache {
         return steps.first { $0 >= w } ?? steps.last!
     }
 
+    /// Esquece todas as miniaturas e os PDFs abertos (ao trancar, ligar ou desligar o cofre).
+    func clear() {
+        cache.removeAllObjects()
+        queue.async { [weak self] in
+            self?.openDocs = [:]
+            self?.openOrder = []
+        }
+    }
+
     func cached(url: URL, version: String, page: Int, pixelWidth: CGFloat) -> UIImage? {
         cache.object(forKey: key(url, version, page, bucket(pixelWidth)))
     }
@@ -75,7 +84,8 @@ final class ThumbnailCache {
     private func document(url: URL, version: String) -> PDFDocument? {
         let k = url.path + "|" + version
         if let doc = openDocs[k] { return doc }
-        guard let doc = PDFDocument(url: url), !doc.isLocked else { return nil }
+        // com o cofre, `url` é a cópia de trabalho: decifra aqui, fora da tela principal
+        guard let doc = PDFDocument(url: VaultWorkspace.shared.ensure(work: url)), !doc.isLocked else { return nil }
         openDocs[k] = doc
         openOrder.append(k)
         if openOrder.count > 4 {
