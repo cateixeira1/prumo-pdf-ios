@@ -60,6 +60,29 @@ final class SyncTests: XCTestCase {
         XCTAssertFalse(phone.needsOCRAttention(laudo))
     }
 
+    /// Quem escreve na pasta da nuvem não pode usar o id para apontar arquivos fora das pastas do Prumo (1.17.0).
+    func testIdsFromTheSharedFileCannotEscapeThePrumoFolders() throws {
+        let folder = cloudFolder(with: ["Laudo", "Recibo"])
+        let meta = folder.appendingPathComponent(".prumo", isDirectory: true)
+        try FileManager.default.createDirectory(at: meta, withIntermediateDirectories: true)
+        let json = """
+        [{"path": "Laudo.pdf", "id": "../../../Documents/Contrato", "favorite": true},
+         {"path": "Recibo.pdf", "id": "..", "favorite": true, "ocr_copy_id": "../x"}]
+        """
+        try Data(json.utf8).write(to: meta.appendingPathComponent("library.json"))
+        let phone = Library(baseDirectory: TestPDF.tempDir(), libraryFolder: folder)
+        XCTAssertEqual(phone.items.count, 2)
+        for item in phone.items {
+            XCTAssertTrue(DocID.isValid(item.id), item.id)
+            XCTAssertNil(item.meta.ocrCopyID)
+        }
+        XCTAssertFalse(DocID.isValid("a/b"))
+        XCTAssertFalse(DocID.isValid(".hidden"))
+        XCTAssertFalse(DocID.isValid(""))
+        XCTAssertTrue(DocID.isValid(UUID().uuidString))
+        XCTAssertTrue(DocID.isValid("DO-WINDOWS"))
+    }
+
     func testFileStillOnTheWayKeepsItsEntry() throws {
         let folder = cloudFolder(with: ["Contrato"])
         let phone = Library(baseDirectory: TestPDF.tempDir(), libraryFolder: folder)

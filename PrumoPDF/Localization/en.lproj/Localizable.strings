@@ -48,7 +48,7 @@
 "A chave de recuperação não abre este cofre." = "The recovery key does not open this vault.";
 "A chave de recuperação tem 36 letras e números, em 9 grupos de 4." = "The recovery key has 36 letters and numbers, in 9 groups of 4.";
 "A chave do certificado não está nas Chaves deste iPhone. Adicione o certificado de novo." = "The certificate key isn’t in this iPhone’s Keychain. Add the certificate again.";
-"A chave do cofre fica guardada só neste iPhone, protegida pelo {}. A senha continua valendo." = "The vault key is stored only on this iPhone, protected by {}. The password still works.";
+"A chave do cofre fica guardada só neste iPhone e só sai com o {}: o código do iPhone não abre o cofre. A senha continua valendo." = "The vault key is stored only on this iPhone and is released only with {}: the iPhone passcode does not open the vault. The password still works.";
 "A conversão demorou demais e foi interrompida." = "The conversion took too long and was stopped.";
 "A conversão não gerou páginas." = "The conversion produced no pages.";
 "A correção de curvatura não está disponível nesta instalação (faltam os arquivos do modelo)." = "Curvature correction is not available in this installation (the model files are missing).";
@@ -364,6 +364,7 @@
 "Digite a senha atual para remover o bloqueio." = "Type the current password to remove the lock.";
 "Digite a senha atual." = "Type the current password.";
 "Digite a senha do arquivo do certificado. O Prumo só confere a senha agora; ela não fica gravada e será pedida a cada assinatura." = "Type the password of the certificate file. Prumo only checks the password now; it is not saved and will be asked for at every signature.";
+"Digite a senha do cofre para destrancá-lo também com o {} neste iPhone." = "Enter the vault password to also unlock it with {} on this iPhone.";
 "Digite a senha para abrir." = "Enter the password to open it.";
 "Digite um número inteiro." = "Enter a whole number.";
 "Digite uma senha." = "Type a password.";
@@ -603,6 +604,7 @@
 "Letra menor (Ctrl -)" = "Smaller text (Ctrl -)";
 "Levar os PDFs" = "Move the PDFs";
 "Levar os PDFs deste iPhone para a nuvem?" = "Move this iPhone’s PDFs to the cloud?";
+"Ligar" = "Turn on";
 "Ligar o bloqueio do Prumo PDF" = "Turn on the Prumo PDF lock";
 "Ligar o cofre" = "Turn on the vault";
 "Ligar o cofre…" = "Turn on the vault…";
@@ -1313,6 +1315,7 @@
 "{} já estavam aqui." = "{} were already here.";
 "{} já estavam lá." = "{} were already there.";
 "{} já estavam na biblioteca." = "{} were already in the library.";
+"{} ligado para o cofre." = "{} turned on for the vault.";
 "{} não foram convertidos." = "{} were not converted.";
 "{} originais não puderam ser apagados e continuam onde estavam." = "{} originals couldn’t be deleted and are still where they were.";
 "{} partes de {}" = "{} parts of {}";

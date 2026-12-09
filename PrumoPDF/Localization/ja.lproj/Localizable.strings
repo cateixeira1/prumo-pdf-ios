@@ -48,7 +48,7 @@
 "A chave de recuperação não abre este cofre." = "この回復キーではこの金庫を開けません。";
 "A chave de recuperação tem 36 letras e números, em 9 grupos de 4." = "回復キーは英数字36文字で、4文字ずつ9グループです。";
 "A chave do certificado não está nas Chaves deste iPhone. Adicione o certificado de novo." = "証明書の鍵がこのiPhoneのキーチェーンにありません。証明書をもう一度追加してください。";
-"A chave do cofre fica guardada só neste iPhone, protegida pelo {}. A senha continua valendo." = "金庫の鍵はこのiPhoneだけに保存され、{}で保護されます。パスワードも引き続き使えます。";
+"A chave do cofre fica guardada só neste iPhone e só sai com o {}: o código do iPhone não abre o cofre. A senha continua valendo." = "金庫の鍵はこのiPhoneだけに保存され、{}でのみ取り出せます。iPhoneのパスコードでは金庫は開きません。パスワードも引き続き使えます。";
 "A conversão demorou demais e foi interrompida." = "変換に時間がかかりすぎたため中止しました。";
 "A conversão não gerou páginas." = "変換でページが作成されませんでした。";
 "A correção de curvatura não está disponível nesta instalação (faltam os arquivos do modelo)." = "このインストールでは湾曲補正を使えません（モデルのファイルがありません）。";
@@ -364,6 +364,7 @@
 "Digite a senha atual para remover o bloqueio." = "ロックを解除するには現在のパスワードを入力してください。";
 "Digite a senha atual." = "現在のパスワードを入力してください。";
 "Digite a senha do arquivo do certificado. O Prumo só confere a senha agora; ela não fica gravada e será pedida a cada assinatura." = "証明書ファイルのパスワードを入力してください。Prumoは今パスワードを確認するだけで、保存はしません。署名のたびに入力を求めます。";
+"Digite a senha do cofre para destrancá-lo também com o {} neste iPhone." = "このiPhoneで{}でも金庫のロックを解除できるようにするには、金庫のパスワードを入力してください。";
 "Digite a senha para abrir." = "開くにはパスワードを入力してください。";
 "Digite um número inteiro." = "整数を入力してください。";
 "Digite uma senha." = "パスワードを入力してください。";
@@ -603,6 +604,7 @@
 "Letra menor (Ctrl -)" = "文字を小さく（Ctrl -）";
 "Levar os PDFs" = "PDFを移す";
 "Levar os PDFs deste iPhone para a nuvem?" = "このiPhoneのPDFをクラウドに移しますか？";
+"Ligar" = "オンにする";
 "Ligar o bloqueio do Prumo PDF" = "Prumo PDFのロックをオンにする";
 "Ligar o cofre" = "金庫をオンにする";
 "Ligar o cofre…" = "金庫をオンにする…";
@@ -1313,6 +1315,7 @@
 "{} já estavam aqui." = "{}件はすでにここにありました。";
 "{} já estavam lá." = "{}個はすでにありました。";
 "{} já estavam na biblioteca." = "{}個はすでにライブラリにありました。";
+"{} ligado para o cofre." = "金庫で{}をオンにしました。";
 "{} não foram convertidos." = "{}件は変換されませんでした。";
 "{} originais não puderam ser apagados e continuam onde estavam." = "元のファイル{}件を削除できなかったため、元の場所に残っています。";
 "{} partes de {}" = "{}パート（{}）";

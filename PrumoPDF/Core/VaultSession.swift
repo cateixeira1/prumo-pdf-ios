@@ -48,8 +48,9 @@ final class VaultWorkspace: @unchecked Sendable {
 
     /// Endereço da cópia de trabalho de um documento (pasta por id: dois PDFs com o mesmo nome não se misturam).
     func workURL(id: String, name: String) -> URL {
-        let safe = name.replacingOccurrences(of: "/", with: "-")
-        return dir.appendingPathComponent(id, isDirectory: true).appendingPathComponent("\(safe).pdf")
+        let safe = name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
+        let folder = DocID.isValid(id) ? id : "x" + String(id.hashValue.magnitude)
+        return dir.appendingPathComponent(folder, isDirectory: true).appendingPathComponent("\(safe).pdf")
     }
 
     private var sources: [String: URL] = [:]
@@ -93,6 +94,10 @@ final class VaultWorkspace: @unchecked Sendable {
             return work
         }
         writeWork(opened.data, to: work)
+        guard v.isUnlocked else {                  // trancou enquanto decifrava: a cópia não fica
+            try? fm.removeItem(at: work)
+            return work
+        }
         stamps[work.path] = stamp
         return work
     }
@@ -129,6 +134,7 @@ final class VaultWorkspace: @unchecked Sendable {
     }
 
     func forget(id: String) {
+        guard DocID.isValid(id) else { return }
         lock.lock()
         defer { lock.unlock() }
         let folder = dir.appendingPathComponent(id, isDirectory: true)
@@ -146,14 +152,16 @@ final class VaultWorkspace: @unchecked Sendable {
     }
 }
 
-/// A chave-mestra guardada neste iPhone para destravar o cofre com Face ID (ou o código do iPhone). Fica nas
-/// Chaves do iPhone, só neste aparelho (não vai para o backup nem para as Chaves do iCloud), e o próprio iOS
-/// exige Face ID ou o código a cada uso. Se o código do iPhone for removido, o iOS apaga a chave.
+/// A chave-mestra guardada neste iPhone para destravar o cofre com Face ID ou Touch ID. Fica nas Chaves do iPhone,
+/// só neste aparelho (não vai para o backup nem para as Chaves do iCloud), e o próprio iOS exige a biometria a cada
+/// uso. Só a biometria cadastrada hoje vale (`biometryCurrentSet`): o código do iPhone NÃO abre o cofre (quem viu
+/// alguém digitar o código e pegou o iPhone não chega aos documentos), e cadastrar outro rosto ou dedo invalida a
+/// chave (a senha do cofre volta a ser pedida). Se o código do iPhone for removido, o iOS apaga a chave.
 enum VaultDeviceKey {
     private static let service = "br.com.prumopdf.cofre"
 
     static var biometryAvailable: Bool {
-        LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+        LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
     }
 
     static func has(_ vaultID: String) -> Bool {
@@ -170,7 +178,7 @@ enum VaultDeviceKey {
     static func save(_ master: Data, vaultID: String) -> Bool {
         remove(vaultID)
         guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
-                                                           .userPresence, nil) else { return false }
+                                                           .biometryCurrentSet, nil) else { return false }
         let item: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                    kSecAttrService as String: service,
                                    kSecAttrAccount as String: vaultID,
@@ -184,6 +192,7 @@ enum VaultDeviceKey {
         let ctx = LAContext()
         ctx.localizedReason = reason
         ctx.localizedCancelTitle = L("Usar a senha")
+        ctx.localizedFallbackTitle = ""            // sem "Digitar código": o código do iPhone não abre o cofre
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                 kSecAttrService as String: service,
                                 kSecAttrAccount as String: vaultID,

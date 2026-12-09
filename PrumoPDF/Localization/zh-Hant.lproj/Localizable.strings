@@ -48,7 +48,7 @@
 "A chave de recuperação não abre este cofre." = "此復原金鑰無法開啟這個保險庫。";
 "A chave de recuperação tem 36 letras e números, em 9 grupos de 4." = "復原金鑰由 36 個字母和數字組成，分為 9 組，每組 4 個。";
 "A chave do certificado não está nas Chaves deste iPhone. Adicione o certificado de novo." = "憑證金鑰不在這部 iPhone 的鑰匙圈中。請重新加入憑證。";
-"A chave do cofre fica guardada só neste iPhone, protegida pelo {}. A senha continua valendo." = "保險庫金鑰只儲存在這部 iPhone 上，由 {} 保護。密碼仍然有效。";
+"A chave do cofre fica guardada só neste iPhone e só sai com o {}: o código do iPhone não abre o cofre. A senha continua valendo." = "保險庫金鑰只儲存在這部 iPhone 上，只能透過 {} 取出：iPhone 密碼無法開啟保險庫。保險庫密碼仍然有效。";
 "A conversão demorou demais e foi interrompida." = "轉換耗時過長，已中止。";
 "A conversão não gerou páginas." = "轉換沒有產生任何頁面。";
 "A correção de curvatura não está disponível nesta instalação (faltam os arquivos do modelo)." = "此安裝中無法使用彎曲校正（缺少模型檔案）。";
@@ -364,6 +364,7 @@
 "Digite a senha atual para remover o bloqueio." = "輸入目前密碼以取消鎖定。";
 "Digite a senha atual." = "輸入目前密碼。";
 "Digite a senha do arquivo do certificado. O Prumo só confere a senha agora; ela não fica gravada e será pedida a cada assinatura." = "輸入憑證檔案的密碼。Prumo 現在只核對密碼；密碼不會儲存，每次簽章時都會再次詢問。";
+"Digite a senha do cofre para destrancá-lo também com o {} neste iPhone." = "輸入保險庫密碼，即可在這部 iPhone 上也使用 {} 解鎖保險庫。";
 "Digite a senha para abrir." = "請輸入密碼以開啟。";
 "Digite um número inteiro." = "請輸入一個整數。";
 "Digite uma senha." = "請輸入密碼。";
@@ -603,6 +604,7 @@
 "Letra menor (Ctrl -)" = "縮小文字（Ctrl -）";
 "Levar os PDFs" = "移入 PDF";
 "Levar os PDFs deste iPhone para a nuvem?" = "要將這部 iPhone 上的 PDF 移到雲端嗎？";
+"Ligar" = "開啟";
 "Ligar o bloqueio do Prumo PDF" = "開啟 Prumo PDF 鎖定";
 "Ligar o cofre" = "開啟保險庫";
 "Ligar o cofre…" = "開啟保險庫…";
@@ -1313,6 +1315,7 @@
 "{} já estavam aqui." = "{} 個已在這裡。";
 "{} já estavam lá." = "{} 個已在那裡。";
 "{} já estavam na biblioteca." = "{} 個已在文件庫中。";
+"{} ligado para o cofre." = "已為保險庫開啟 {}。";
 "{} não foram convertidos." = "{} 個未轉換。";
 "{} originais não puderam ser apagados e continuam onde estavam." = "{} 個原檔無法刪除，仍在原處。";
 "{} partes de {}" = "{} 部分（{}）";

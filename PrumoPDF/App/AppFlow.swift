@@ -194,7 +194,20 @@ final class AppFlow: ObservableObject {
 
     // MARK: - Arquivos vindos de outros apps
 
+    /// PDFs entregues por outros apps com o cofre trancado: entram depois de destrancar (cifrados).
+    private var pendingIncoming: [URL] = []
+
+    func processPendingIncoming(library: Library = .shared) {
+        let urls = pendingIncoming
+        pendingIncoming = []
+        for url in urls { handleIncoming(url: url, library: library) }
+    }
+
     func handleIncoming(url: URL, library: Library = .shared) {
+        if library.vaultLocked {
+            pendingIncoming.append(url)
+            return
+        }
         importPDFs([url], library: library, ask: { [weak self] pending in self?.incomingAsk = pending }) { [weak self] imported in
             guard let self else { return }
             if let first = imported.first {

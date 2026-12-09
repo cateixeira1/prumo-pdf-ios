@@ -58,6 +58,16 @@ struct DocMeta: Codable, Hashable {
     var isSigned: Bool { (signed ?? 0) > 0 }
 }
 
+/// Id de documento: letras, números, hífen e sublinhado, até 64 (o Prumo cria UUIDs). O id vira nome de arquivo;
+/// um id vindo de fora (arquivo compartilhado) com barras ou pontos poderia apontar para fora das pastas do Prumo.
+enum DocID {
+    static func isValid(_ s: String?) -> Bool {
+        guard let s, (1...64).contains(s.utf8.count), let first = s.unicodeScalars.first,
+              CharacterSet.alphanumerics.contains(first), s.allSatisfy({ $0.isASCII }) else { return false }
+        return s.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "_" }
+    }
+}
+
 struct PDFItem: Identifiable, Hashable {
     let id: String
     /// O arquivo na biblioteca: o PDF ou, com o cofre, o `.prumo` cifrado.
@@ -188,9 +198,23 @@ final class Library: ObservableObject {
         VaultWorkspace.shared.configure(dir: workspaceDir)
         root = localRoot
         metaURL = supportDir.appendingPathComponent("library.json")
+        // Arquivos temporários (PDF montado antes de entrar na biblioteca, resultado do OCR, cofre sendo criado) são
+        // texto claro: o que sobrou de uma execução anterior (app fechado no meio) é apagado ao abrir.
+        try? fm.removeItem(at: tempDir)
+        if baseDirectory == nil {
+            let sysTmp = fm.temporaryDirectory
+            for name in (try? fm.contentsOfDirectory(atPath: sysTmp.path)) ?? [] where name.hasPrefix("conv-") {
+                try? fm.removeItem(at: sysTmp.appendingPathComponent(name))
+            }
+        }
         for dir in [localRoot, supportDir, versionsDir, textCacheDir, tempDir] {
             try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         }
+        #if os(iOS)
+        // Os arquivos novos herdam a proteção da pasta: ilegíveis com o iPhone bloqueado, salvo os já abertos
+        // (um OCR em andamento continua gravando).
+        try? fm.setAttributes([.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: tempDir.path)
+        #endif
         if let folder = libraryFolder {
             root = folder
             metaURL = Self.metaURL(for: folder, supportDir: supportDir)
@@ -605,7 +629,7 @@ final class Library: ObservableObject {
             guard let plain = try? vault?.openLocal(data, purpose: "biblioteca") else { return }
             data = plain
         }
-        guard let list = try? JSONDecoder().decode([DocMeta].self, from: data) else { return }
+        guard let list = try? JSONDecoder().decode([DocMeta].self, from: data).filter({ DocID.isValid($0.id) }) else { return }
         metas = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
 

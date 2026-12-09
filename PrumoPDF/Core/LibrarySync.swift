@@ -36,7 +36,15 @@ extension Library {
             data = opened.data
         }
         guard let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
-        return list.filter { ($0["path"] as? String)?.isEmpty == false && ($0["id"] as? String)?.isEmpty == false }
+        // O arquivo pode vir de outro aparelho ou de uma pasta compartilhada: o id vira nome de arquivo nas pastas
+        // do Prumo (texto extraído, versões, cópia de trabalho do cofre), então só entra com formato de id (como no
+        // Windows). Referências com id estranho são descartadas.
+        return list.compactMap { e -> [String: Any]? in
+            guard (e["path"] as? String)?.isEmpty == false, DocID.isValid(e["id"] as? String) else { return nil }
+            var e = e
+            for f in ["ocr_copy_id", "source_id"] where e[f] is String && !DocID.isValid(e[f] as? String) { e[f] = NSNull() }
+            return e
+        }
     }
 
     private static func key(_ path: String) -> String {
@@ -79,7 +87,7 @@ extension Library {
 
     private func resolve(_ value: String?, byPath: [String: DocMeta]) -> String? {
         guard let v = value else { return nil }
-        if v.hasPrefix("id:") { return String(v.dropFirst(3)) }
+        if v.hasPrefix("id:") { let id = String(v.dropFirst(3)); return DocID.isValid(id) ? id : nil }
         if let m = byPath[v] { return m.id }
         return diskEntries[v]?["id"] as? String
     }
@@ -128,7 +136,7 @@ extension Library {
     func newSharedMeta(path: String, usedIDs: inout Set<String>) -> DocMeta {
         guard let e = diskEntries[path.lowercased()] else { return DocMeta(path: path) }
         var m: DocMeta
-        if let id = e["id"] as? String, !usedIDs.contains(id) {
+        if let id = e["id"] as? String, DocID.isValid(id), !usedIDs.contains(id) {
             m = DocMeta(id: id, path: path)
             usedIDs.insert(id)
         } else {

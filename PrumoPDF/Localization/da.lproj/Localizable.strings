@@ -48,7 +48,7 @@
 "A chave de recuperação não abre este cofre." = "Gendannelsesnøglen åbner ikke denne boks.";
 "A chave de recuperação tem 36 letras e números, em 9 grupos de 4." = "Gendannelsesnøglen har 36 bogstaver og tal i 9 grupper á 4.";
 "A chave do certificado não está nas Chaves deste iPhone. Adicione o certificado de novo." = "Certifikatets nøgle findes ikke i nøgleringen på denne iPhone. Tilføj certifikatet igen.";
-"A chave do cofre fica guardada só neste iPhone, protegida pelo {}. A senha continua valendo." = "Boksens nøgle gemmes kun på denne iPhone, beskyttet af {}. Adgangskoden virker stadig.";
+"A chave do cofre fica guardada só neste iPhone e só sai com o {}: o código do iPhone não abre o cofre. A senha continua valendo." = "Boksens nøgle gemmes kun på denne iPhone og frigives kun med {}: iPhonens kode åbner ikke boksen. Adgangskoden virker stadig.";
 "A conversão demorou demais e foi interrompida." = "Konverteringen tog for lang tid og blev afbrudt.";
 "A conversão não gerou páginas." = "Konverteringen gav ingen sider.";
 "A correção de curvatura não está disponível nesta instalação (faltam os arquivos do modelo)." = "Korrektion af krumning er ikke tilgængelig i denne installation (modelfilerne mangler).";
@@ -364,6 +364,7 @@
 "Digite a senha atual para remover o bloqueio." = "Skriv den nuværende adgangskode for at fjerne låsen.";
 "Digite a senha atual." = "Skriv den nuværende adgangskode.";
 "Digite a senha do arquivo do certificado. O Prumo só confere a senha agora; ela não fica gravada e será pedida a cada assinatura." = "Skriv adgangskoden til certifikatfilen. Prumo kontrollerer kun adgangskoden nu; den gemmes ikke og bliver spurgt om ved hver underskrift.";
+"Digite a senha do cofre para destrancá-lo também com o {} neste iPhone." = "Indtast boksens adgangskode for også at kunne låse den op med {} på denne iPhone.";
 "Digite a senha para abrir." = "Indtast adgangskoden for at åbne den.";
 "Digite um número inteiro." = "Indtast et heltal.";
 "Digite uma senha." = "Skriv en adgangskode.";
@@ -603,6 +604,7 @@
 "Letra menor (Ctrl -)" = "Mindre tekst (Ctrl -)";
 "Levar os PDFs" = "Flyt PDF'erne";
 "Levar os PDFs deste iPhone para a nuvem?" = "Flyt PDF'erne på denne iPhone til skyen?";
+"Ligar" = "Slå til";
 "Ligar o bloqueio do Prumo PDF" = "Slå låsen i Prumo PDF til";
 "Ligar o cofre" = "Slå boksen til";
 "Ligar o cofre…" = "Slå boksen til…";
@@ -1313,6 +1315,7 @@
 "{} já estavam aqui." = "{} var her allerede.";
 "{} já estavam lá." = "{} var der allerede.";
 "{} já estavam na biblioteca." = "{} var allerede i biblioteket.";
+"{} ligado para o cofre." = "{} er slået til for boksen.";
 "{} não foram convertidos." = "{} blev ikke konverteret.";
 "{} originais não puderam ser apagados e continuam onde estavam." = "{} originaler kunne ikke slettes og ligger stadig, hvor de var.";
 "{} partes de {}" = "{} dele med {}";

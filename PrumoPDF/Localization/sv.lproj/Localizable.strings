@@ -48,7 +48,7 @@
 "A chave de recuperação não abre este cofre." = "Återställningsnyckeln öppnar inte det här valvet.";
 "A chave de recuperação tem 36 letras e números, em 9 grupos de 4." = "Återställningsnyckeln har 36 bokstäver och siffror, i 9 grupper om 4.";
 "A chave do certificado não está nas Chaves deste iPhone. Adicione o certificado de novo." = "Certifikatets nyckel finns inte i nyckelringen på den här iPhonen. Lägg till certifikatet igen.";
-"A chave do cofre fica guardada só neste iPhone, protegida pelo {}. A senha continua valendo." = "Valvets nyckel sparas bara på den här iPhonen, skyddad av {}. Lösenordet fungerar fortfarande.";
+"A chave do cofre fica guardada só neste iPhone e só sai com o {}: o código do iPhone não abre o cofre. A senha continua valendo." = "Valvets nyckel sparas bara på den här iPhonen och lämnas bara ut med {}: iPhonens lösenkod öppnar inte valvet. Lösenordet fungerar fortfarande.";
 "A conversão demorou demais e foi interrompida." = "Konverteringen tog för lång tid och avbröts.";
 "A conversão não gerou páginas." = "Konverteringen gav inga sidor.";
 "A correção de curvatura não está disponível nesta instalação (faltam os arquivos do modelo)." = "Korrigering av krökning är inte tillgänglig i den här installationen (modellfilerna saknas).";
@@ -364,6 +364,7 @@
 "Digite a senha atual para remover o bloqueio." = "Skriv det nuvarande lösenordet för att ta bort låset.";
 "Digite a senha atual." = "Skriv det nuvarande lösenordet.";
 "Digite a senha do arquivo do certificado. O Prumo só confere a senha agora; ela não fica gravada e será pedida a cada assinatura." = "Skriv lösenordet till certifikatfilen. Prumo kontrollerar bara lösenordet nu; det sparas inte och efterfrågas vid varje signering.";
+"Digite a senha do cofre para destrancá-lo também com o {} neste iPhone." = "Ange valvets lösenord för att även kunna låsa upp det med {} på den här iPhonen.";
 "Digite a senha para abrir." = "Ange lösenordet för att öppna den.";
 "Digite um número inteiro." = "Ange ett heltal.";
 "Digite uma senha." = "Skriv ett lösenord.";
@@ -603,6 +604,7 @@
 "Letra menor (Ctrl -)" = "Mindre text (Ctrl -)";
 "Levar os PDFs" = "Flytta PDF:erna";
 "Levar os PDFs deste iPhone para a nuvem?" = "Flytta PDF:erna på den här iPhonen till molnet?";
+"Ligar" = "Slå på";
 "Ligar o bloqueio do Prumo PDF" = "Slå på låset i Prumo PDF";
 "Ligar o cofre" = "Slå på valvet";
 "Ligar o cofre…" = "Slå på valvet…";
@@ -1313,6 +1315,7 @@
 "{} já estavam aqui." = "{} fanns redan här.";
 "{} já estavam lá." = "{} fanns redan där.";
 "{} já estavam na biblioteca." = "{} fanns redan i biblioteket.";
+"{} ligado para o cofre." = "{} är påslaget för valvet.";
 "{} não foram convertidos." = "{} konverterades inte.";
 "{} originais não puderam ser apagados e continuam onde estavam." = "{} original kunde inte raderas och ligger kvar där de var.";
 "{} partes de {}" = "{} delar med {}";

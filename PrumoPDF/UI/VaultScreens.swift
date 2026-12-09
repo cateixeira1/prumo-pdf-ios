@@ -266,6 +266,7 @@ struct VaultSettingsSection: View {
     @State private var showChangePassword = false
     @State private var showNewRecovery = false
     @State private var showDisable = false
+    @State private var showDeviceKey = false
     @State private var deviceKey = false
 
     var body: some View {
@@ -279,6 +280,7 @@ struct VaultSettingsSection: View {
                     Text("Os PDFs desta biblioteca ficam cifrados (AES-256) na pasta e na nuvem. O Prumo do Windows abre o mesmo cofre com a mesma senha. Fora do Prumo, os arquivos .prumo não abrem: para mandar um PDF a alguém, use Compartilhar na tela dele.")
                         .font(.system(size: 13)).foregroundStyle(Theme.secondaryText)
                     PrimaryButton(title: L("Trancar agora"), color: Theme.purple) {
+                        CoverWindow.dismissSheets()
                         flow.popToRoot()
                         library.lockVault()
                     }
@@ -288,7 +290,7 @@ struct VaultSettingsSection: View {
                                 .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
                         }
                         .onChange(of: deviceKey) { _, on in setDeviceKey(on, vault: v) }
-                        Text(LF("A chave do cofre fica guardada só neste iPhone, protegida pelo {}. A senha continua valendo.", AppLock.methodName))
+                        Text(LF("A chave do cofre fica guardada só neste iPhone e só sai com o {}: o código do iPhone não abre o cofre. A senha continua valendo.", AppLock.methodName))
                             .font(.system(size: 13)).foregroundStyle(Theme.secondaryText)
                     }
                     Picker(selection: $lockAfter) {
@@ -321,16 +323,18 @@ struct VaultSettingsSection: View {
         .sheet(isPresented: $showChangePassword) { VaultPasswordSheet(mode: .change) }
         .sheet(isPresented: $showNewRecovery) { VaultPasswordSheet(mode: .newRecovery) }
         .sheet(isPresented: $showDisable) { VaultPasswordSheet(mode: .disable).interactiveDismissDisabled() }
+        .sheet(isPresented: $showDeviceKey, onDismiss: {
+            deviceKey = library.vault.map { VaultDeviceKey.has($0.vaultID) } ?? false
+        }) { VaultPasswordSheet(mode: .deviceKey) }
     }
 
+    /// Ligar o Face ID pede a senha do cofre: com o cofre aberto e o iPhone na mão de outra pessoa (que talvez
+    /// tenha cadastrado o próprio rosto com o código do iPhone), ela não ganha um jeito permanente de abrir o cofre.
     private func setDeviceKey(_ on: Bool, vault v: PrumoVault) {
         guard on != VaultDeviceKey.has(v.vaultID) else { return }
         if on {
-            guard let master = try? v.masterCopy(), VaultDeviceKey.save(master, vaultID: v.vaultID) else {
-                deviceKey = false
-                flow.toast(L("Configure um código no iPhone (Ajustes › Face ID e Código) para usar o bloqueio."))
-                return
-            }
+            deviceKey = false
+            showDeviceKey = true
         } else {
             VaultDeviceKey.remove(v.vaultID)
         }
@@ -572,7 +576,7 @@ struct VaultSetupSheet: View {
 
 /// Mudar a senha, gerar outra chave de recuperação ou desligar o cofre: todos pedem a senha atual antes.
 struct VaultPasswordSheet: View {
-    enum Mode { case change, newRecovery, disable }
+    enum Mode { case change, newRecovery, disable, deviceKey }
     let mode: Mode
     @EnvironmentObject private var library: Library
     @EnvironmentObject private var flow: AppFlow
@@ -592,6 +596,16 @@ struct VaultPasswordSheet: View {
         case .change: return L("Mudar a senha do cofre")
         case .newRecovery: return L("Nova chave de recuperação")
         case .disable: return L("Desligar o cofre")
+        case .deviceKey: return LF("Destrancar com {}", AppLock.methodName)
+        }
+    }
+
+    private var buttonTitle: String {
+        switch mode {
+        case .disable: return L("Desligar o cofre")
+        case .change: return L("Mudar a senha")
+        case .newRecovery: return L("Gerar")
+        case .deviceKey: return L("Ligar")
         }
     }
 
@@ -632,6 +646,8 @@ struct VaultPasswordSheet: View {
                     Text("A senha nova passa a abrir o cofre, aqui e no Windows. Nenhum PDF é reescrito.")
                 case .newRecovery:
                     Text("A chave de recuperação anterior deixa de abrir o cofre.")
+                case .deviceKey:
+                    Text(verbatim: LF("Digite a senha do cofre para destrancá-lo também com o {} neste iPhone.", AppLock.methodName))
                 case .disable:
                     Text("Os PDFs voltam a ser arquivos PDF comuns, na mesma pasta: outros apps, quem pegar o iPhone desbloqueado e quem tiver acesso à pasta ou à conta da nuvem passam a conseguir lê-los. A senha e a chave de recuperação deixam de valer, aqui e no Windows.")
                         .foregroundStyle(Theme.red)
@@ -651,7 +667,7 @@ struct VaultPasswordSheet: View {
         if busy {
             ProgressView()
         } else {
-            PrimaryButton(title: mode == .disable ? L("Desligar o cofre") : (mode == .change ? L("Mudar a senha") : L("Gerar")),
+            PrimaryButton(title: buttonTitle,
                           color: mode == .disable ? Theme.red : Theme.purple,
                           enabled: !current.isEmpty && (mode != .change || fields.problem == nil)) { run() }
         }
@@ -679,6 +695,13 @@ struct VaultPasswordSheet: View {
                     flow.toast(L("Senha do cofre trocada."))
                 case .newRecovery:
                     newCode = try v.newRecovery()
+                case .deviceKey:
+                    guard VaultDeviceKey.save(try v.masterCopy(), vaultID: v.vaultID) else {
+                        message = L("Configure um código no iPhone (Ajustes › Face ID e Código) para usar o bloqueio.")
+                        return
+                    }
+                    dismiss()
+                    flow.toast(LF("{} ligado para o cofre.", AppLock.methodName))
                 case .disable:
                     progressValue = 0
                     let n = try await library.migrateFromVault { k, total, name in

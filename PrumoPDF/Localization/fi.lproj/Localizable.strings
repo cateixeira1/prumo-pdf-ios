@@ -48,7 +48,7 @@
 "A chave de recuperação não abre este cofre." = "Palautusavain ei avaa tätä holvia.";
 "A chave de recuperação tem 36 letras e números, em 9 grupos de 4." = "Palautusavaimessa on 36 kirjainta ja numeroa, 9 neljän merkin ryhmässä.";
 "A chave do certificado não está nas Chaves deste iPhone. Adicione o certificado de novo." = "Varmenteen avain ei ole tämän iPhonen avainnipussa. Lisää varmenne uudelleen.";
-"A chave do cofre fica guardada só neste iPhone, protegida pelo {}. A senha continua valendo." = "Holvin avain tallennetaan vain tähän iPhoneen, ja sitä suojaa {}. Salasana toimii edelleen.";
+"A chave do cofre fica guardada só neste iPhone e só sai com o {}: o código do iPhone não abre o cofre. A senha continua valendo." = "Holvin avain tallennetaan vain tähän iPhoneen, ja sen saa käyttöön vain tunnistautumalla ({}): iPhonen pääsykoodi ei avaa holvia. Salasana toimii edelleen.";
 "A conversão demorou demais e foi interrompida." = "Muuntaminen kesti liian kauan ja keskeytettiin.";
 "A conversão não gerou páginas." = "Muunnos ei tuottanut sivuja.";
 "A correção de curvatura não está disponível nesta instalação (faltam os arquivos do modelo)." = "Kaarevuuden korjaus ei ole käytettävissä tässä asennuksessa (mallitiedostot puuttuvat).";
@@ -364,6 +364,7 @@
 "Digite a senha atual para remover o bloqueio." = "Kirjoita nykyinen salasana poistaaksesi lukituksen.";
 "Digite a senha atual." = "Kirjoita nykyinen salasana.";
 "Digite a senha do arquivo do certificado. O Prumo só confere a senha agora; ela não fica gravada e será pedida a cada assinatura." = "Kirjoita varmennetiedoston salasana. Prumo vain tarkistaa salasanan nyt; sitä ei tallenneta, ja se kysytään jokaisen allekirjoituksen yhteydessä.";
+"Digite a senha do cofre para destrancá-lo também com o {} neste iPhone." = "Kirjoita holvin salasana, niin voit avata sen tässä iPhonessa myös tunnistautumalla ({}).";
 "Digite a senha para abrir." = "Kirjoita salasana avataksesi sen.";
 "Digite um número inteiro." = "Kirjoita kokonaisluku.";
 "Digite uma senha." = "Kirjoita salasana.";
@@ -603,6 +604,7 @@
 "Letra menor (Ctrl -)" = "Pienempi teksti (Ctrl -)";
 "Levar os PDFs" = "Siirrä PDF:t";
 "Levar os PDFs deste iPhone para a nuvem?" = "Siirretäänkö tämän iPhonen PDF:t pilveen?";
+"Ligar" = "Ota käyttöön";
 "Ligar o bloqueio do Prumo PDF" = "Ota Prumo PDF:n lukitus käyttöön";
 "Ligar o cofre" = "Ota holvi käyttöön";
 "Ligar o cofre…" = "Ota holvi käyttöön…";
@@ -1313,6 +1315,7 @@
 "{} já estavam aqui." = "{} oli jo täällä.";
 "{} já estavam lá." = "{} oli jo siellä.";
 "{} já estavam na biblioteca." = "{} oli jo kirjastossa.";
+"{} ligado para o cofre." = "{} on otettu käyttöön holvissa.";
 "{} não foram convertidos." = "{} jäi muuntamatta.";
 "{} originais não puderam ser apagados e continuam onde estavam." = "{} alkuperäistä ei voitu poistaa, ja ne ovat yhä paikallaan.";
 "{} partes de {}" = "{} osaa: {}";
