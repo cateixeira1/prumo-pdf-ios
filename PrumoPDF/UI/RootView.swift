@@ -25,6 +25,7 @@ struct RootView: View {
         .overlay {
             if let message = flow.busyMessage { BusyOverlay(message: message) }
         }
+        .importChoice($flow.incomingAsk)
         .fullScreenCover(item: $flow.scanTarget) { target in
             DocumentScannerView(onFinish: { scan in flow.finishScan(scan, target: target, library: library) },
                                 onCancel: { flow.scanTarget = nil })
@@ -123,6 +124,7 @@ struct HomeView: View {
     @State private var showConvertMenu = false
     @State private var showPhotos = false
     @State private var photoItems: [PhotosPickerItem] = []
+    @State private var importAsk: PendingImport?
 
     var body: some View {
         Screen {
@@ -255,15 +257,17 @@ struct HomeView: View {
             if !others.isEmpty { flow.startConversion(others) }
             let urls = all.filter { Converter.kind(of: $0) == .pdf }
             guard !urls.isEmpty else { return }
-            let imported = library.importFiles(urls)
-            if imported.count == 1 {
-                flow.toast(LF("PDF importado: {}", imported[0].name), actionTitle: L("Abrir")) {
-                    flow.open(.document(imported[0].id))
+            flow.importPDFs(urls, library: library, ask: { importAsk = $0 }) { imported in
+                if imported.count == 1 {
+                    flow.toast(LF("PDF importado: {}", imported[0].name), actionTitle: L("Abrir")) {
+                        flow.open(.document(imported[0].id))
+                    }
+                } else if !imported.isEmpty {
+                    flow.toast(LF("{} PDFs importados.", imported.count))
                 }
-            } else if !imported.isEmpty {
-                flow.toast(LF("{} PDFs importados.", imported.count))
             }
         }
+        .importChoice($importAsk)
     }
 
     /// Fotos da galeria: grava cada uma numa pasta temporária e converte.

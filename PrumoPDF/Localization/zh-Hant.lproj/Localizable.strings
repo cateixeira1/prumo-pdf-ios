@@ -11,6 +11,7 @@
 "1 já estava lá." = "1 個已在那裡。";
 "1 já estava na biblioteca." = "1 個已在文件庫中。";
 "1 não foi convertido." = "1 個未轉換。";
+"1 original não pôde ser apagado e continua onde estava: {}." = "1 個原檔無法刪除，仍在原處：{}。";
 "1 parte de {}" = "1 部分（{}）";
 "1 por linha" = "每列 1 頁";
 "1 página" = "1 頁";
@@ -54,6 +55,7 @@
 "A cópia com OCR não mantém a assinatura digital; o original continua válido." = "OCR 副本不會保留數位簽章；原件仍然有效。";
 "A cópia protegida só abre com a senha, em qualquer leitor de PDF (Adobe, Edge, Chrome, iPhone). Usa a criptografia padrão de PDF (AES-256). A senha pode ter letras, números e símbolos; maiúsculas e minúsculas fazem diferença." = "受保護的副本只能用密碼開啟，適用於任何 PDF 閱讀器（Adobe、Edge、Chrome、iPhone）。它使用標準 PDF 加密（AES-256）。密碼可以包含字母、數字和符號，區分大小寫。";
 "A cópia protegida só abre com a senha, em qualquer leitor de PDF (iPhone, Adobe, Edge, Chrome). A senha pode ter letras, números e símbolos; maiúsculas e minúsculas fazem diferença." = "受保護的副本只能用密碼開啟，適用於任何 PDF 閱讀器（iPhone、Adobe、Edge、Chrome）。密碼可包含字母、數字和符號，並區分大小寫。";
+"A escolha fica guardada; dá para mudar em Ajustes › Importar PDFs." = "此選擇會被儲存；可在「設定 › 匯入 PDF」中更改。";
 "A estrutura deste PDF não pôde ser lida para assinar." = "無法讀取此 PDF 的結構以進行簽署。";
 "A exclusão só vale depois de tocar em Salvar." = "點一下「儲存」後刪除才會生效。";
 "A mudança vale na próxima vez que você abrir o Prumo." = "變更將在下次開啟 Prumo 時生效。";
@@ -113,6 +115,7 @@
 "Antes" = "校正前";
 "Ao converter fotos em PDF, corrigir páginas curvas" = "將照片轉換為 PDF 時校正彎曲的頁面";
 "Ao escanear e ao converter fotos: páginas de livros e revistas (curvatura perto da lombada) e papel ondulado ficam com o texto reto, e o OCR acerta mais. Em páginas já retas, deixe desligado: a margem pode ser cortada. Também dá para corrigir um PDF pronto, na tela dele. Usa o modelo UVDoc, no próprio iPhone." = "掃描和轉換照片時：書籍和雜誌的頁面（靠近書背處彎曲）以及起皺的紙張會讓文字變直，OCR 也更準確。對於原本就平整的頁面，請保持關閉：頁邊可能會被裁掉。也可以在現有 PDF 的畫面中進行校正。使用 UVDoc 模型，在 iPhone 本機執行。";
+"Ao importar" = "匯入時";
 "Ao sair do app" = "離開 App 時";
 "Apagar a caixa escolhida" = "刪除所選方塊";
 "Apagar a caixa escolhida (Delete)" = "刪除所選方塊（Delete）";
@@ -225,6 +228,7 @@
 "Cofre ligado: {} PDFs cifrados." = "保險庫已開啟：已加密 {} 個 PDF。";
 "Com OCR" = "已 OCR";
 "Com OCR (página com texto)" = "已 OCR（帶文字的頁面）";
+"Com o cofre ligado, mover é o recomendado: o original fora do cofre continua legível por qualquer app." = "保險庫開啟時，建議移動：保險庫外的原檔仍可被任何 App 讀取。";
 "Com o cofre ligado, os PDFs não podem ser levados para outra pasta. Desligue o cofre antes (Ajustes › Cofre) ou mude de pasta sem levar os PDFs." = "保險庫開啟時，無法將 PDF 移到其他資料夾。請先關閉保險庫（設定 › 保險庫），或在不帶走 PDF 的情況下更換資料夾。";
 "Com o cofre, cada PDF da biblioteca fica cifrado (AES-256). Sem a senha, ninguém lê os documentos: nem quem pegar o iPhone desbloqueado, nem quem tiver acesso à pasta ou à conta da nuvem." = "開啟保險庫後，文件庫中的每個 PDF 都會被加密（AES-256）。沒有密碼，任何人都無法讀取這些文件：無論是拿到已解鎖 iPhone 的人，還是能存取該資料夾或雲端帳號的人。";
 "Com o cofre, cada PDF da biblioteca fica cifrado (AES-256). Sem a senha, ninguém lê os documentos: nem quem pegar o iPhone desbloqueado, nem quem tiver acesso à pasta ou à conta da nuvem. É o mesmo cofre do Prumo para Windows." = "開啟保險庫後，文件庫中的每個 PDF 都會被加密（AES-256）。沒有密碼，任何人都無法讀取這些文件：無論是拿到已解鎖 iPhone 的人，還是能存取該資料夾或雲端帳號的人。它與 Windows 版 Prumo 使用同一個保險庫。";
@@ -263,8 +267,10 @@
 "Copiando…" = "正在複製…";
 "Copiar" = "拷貝";
 "Copiar (Ctrl+C)" = "複製（Ctrl+C）";
+"Copiar (o original fica onde está)" = "拷貝（原檔保留在原處）";
 "Copiar arquivo" = "複製檔案";
 "Copiar os PDFs da nuvem para o iPhone" = "將雲端的 PDF 拷貝到 iPhone";
+"Copiar para a biblioteca (o original fica onde está)" = "拷貝到資料庫（原檔保留在原處）";
 "Copiar todo o texto" = "複製全部文字";
 "Copiar {} arquivos" = "複製 {} 個檔案";
 "Copiar, exportar, Explorador" = "複製、匯出、檔案總管";
@@ -556,6 +562,7 @@
 "Importando…" = "正在匯入…";
 "Importante: se você esquecer a senha, não há como abrir o PDF, nem pelo Prumo. Guarde a senha num lugar seguro. Evite acentos e “ç” na senha: alguns leitores de PDF não os entendem." = "重要：如果忘記密碼，就無法開啟該 PDF，Prumo 也不行。請把密碼儲存在安全的地方。密碼中請避免使用帶重音的字母：有些 PDF 閱讀器無法識別。";
 "Importar" = "匯入";
+"Importar PDFs" = "匯入 PDF";
 "Importar PDFs (ou arquivos para converter)" = "匯入 PDF（或要轉換的檔案）";
 "Importar do computador…" = "從此電腦匯入…";
 "Importar ou converter do app Arquivos" = "從「檔案」App 匯入或轉換";
@@ -629,13 +636,17 @@
 "Motivo (opcional). Ex.: Sou o autor deste documento" = "原因（可選）。例如：我是本文件的作者";
 "Movendo os PDFs…" = "正在移動 PDF…";
 "Mover" = "移動";
+"Mover (apagar o original)" = "移動（刪除原檔）";
 "Mover PDF" = "移動 PDF";
 "Mover os PDFs" = "移動 PDF";
 "Mover os PDFs atuais para lá? Se escolher “Não mover”, os PDFs continuam na pasta antiga e a biblioteca passa a mostrar a nova." = "將目前 PDF 移到那裡？如果選擇「不移動」，PDF 會留在舊資料夾中，文件庫將顯示新資料夾。";
 "Mover ou copiar o PDF?" = "移動還是複製此 PDF？";
 "Mover ou copiar os {} PDFs?" = "移動還是複製這 {} 個 PDF？";
+"Mover ou copiar para a biblioteca?" = "移動還是拷貝到資料庫？";
+"Mover para a biblioteca (o original é apagado)" = "移動到資料庫（原檔會被刪除）";
 "Mover para pasta" = "移到資料夾";
 "Mover {} PDFs" = "移動 {} 個 PDF";
+"Mover: o PDF entra na biblioteca e o original é apagado depois de o Prumo conferir a cópia. Assim não ficam duas cópias do documento no iPhone. Se o original estiver no iCloud Drive ou em outra nuvem, ele pode ficar alguns dias em “Apagados Recentemente” (ou na lixeira da nuvem). Alguns apps de nuvem não deixam outros apps apagarem: nesse caso, o original fica onde estava.\n\nCopiar: o original continua onde está." = "移動：Prumo 核對副本後，PDF 會進入資料庫，原檔會被刪除。這樣 iPhone 上就不會有文件的兩份副本。如果原檔位於 iCloud 雲碟或其他雲端，它可能會在「最近刪除」（或雲端的垃圾桶）中保留幾天。有些雲端 App 不允許其他 App 刪除檔案：這種情況下，原檔仍保留在原處。\n\n拷貝：原檔保留在原處。";
 "Movido para {}." = "已移到 {}。";
 "Mudar a cor do destaque" = "變更螢光標記顏色";
 "Mudar a pasta da biblioteca" = "變更文件庫資料夾";
@@ -970,6 +981,7 @@
 "Pastas" = "資料夾";
 "Pede a senha" = "要求輸入密碼";
 "Pedir {} para abrir" = "開啟時需要{}";
+"Perguntar ao importar" = "匯入時詢問";
 "Por exemplo, o nome do cliente ou o número do processo." = "例如客戶的姓名或案件編號。";
 "Por segurança, não há como ver a senha. Dá para desfazer o bloqueio apagando a senha dos ajustes do Prumo: o passo a passo está no LEIA-ME (seção “Esqueci a senha do Prumo”). Os PDFs não são afetados: continuam na pasta da biblioteca, visíveis no Explorador de Arquivos." = "出於安全考慮，無法檢視密碼。可以從 Prumo 的設定中刪除密碼來取消鎖定：步驟見 README（「忘記 Prumo 密碼」一節）。PDF 不受影響：它們仍在文件庫資料夾中，可在檔案檔案總管中看到。";
 "Posição" = "位置";
@@ -1302,6 +1314,7 @@
 "{} já estavam lá." = "{} 個已在那裡。";
 "{} já estavam na biblioteca." = "{} 個已在文件庫中。";
 "{} não foram convertidos." = "{} 個未轉換。";
+"{} originais não puderam ser apagados e continuam onde estavam." = "{} 個原檔無法刪除，仍在原處。";
 "{} partes de {}" = "{} 部分（{}）";
 "{} partes: {} páginas" = "{} 部分：{} 頁";
 "{} pt" = "{} 點";

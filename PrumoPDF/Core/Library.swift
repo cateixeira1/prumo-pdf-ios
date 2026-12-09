@@ -780,32 +780,61 @@ final class Library: ObservableObject {
         return out
     }
 
-    /// Copia PDFs de fora do app (app Arquivos, "Abrir em…", outros apps) para a biblioteca.
+    /// Originais que deviam ser apagados (importar movendo) e continuam onde estavam: a cópia não bateu ou o app
+    /// da nuvem não deixou apagar.
+    private(set) var importKept: [String] = []
+
+    /// O arquivo está dentro da pasta da biblioteca?
+    func contains(_ url: URL) -> Bool {
+        let base = root.resolvingSymlinksInPath().standardizedFileURL.path + "/"
+        return url.resolvingSymlinksInPath().standardizedFileURL.path.hasPrefix(base)
+    }
+
+    /// Traz PDFs de fora do app (app Arquivos, "Abrir em…", outros apps) para a biblioteca. Com `move`, o original é
+    /// apagado depois de o conteúdo da cópia na biblioteca ser conferido (SHA-256, decifrado se for do cofre), como
+    /// no Windows. Arquivos entregues por outros apps na pasta Inbox são sempre apagados (são cópias do próprio app).
     @discardableResult
-    func importFiles(_ urls: [URL], into folder: String = "") -> [PDFItem] {
+    func importFiles(_ urls: [URL], into folder: String = "", move: Bool = false) -> [PDFItem] {
         var paths: [String] = []
+        importKept = []
         for url in urls {
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
             guard url.pathExtension.lowercased() == "pdf" || PDFDocument(url: url) != nil else { continue }
+            let inbox = relativePath(of: url).hasPrefix("Inbox/")
+            if move, !inbox, contains(url) { continue }          // já está na biblioteca
             let dest = uniqueURL(folder: folder, baseName: url.deletingPathExtension().lastPathComponent)
+            let data: Data
             do {
-                if vault != nil {
-                    try writeDocument(try Data(contentsOf: url), to: dest, name: url.lastPathComponent)
-                } else {
-                    try fm.copyItem(at: url, to: dest)
-                }
+                data = try Data(contentsOf: url)
+                try writeDocument(data, to: dest, name: url.lastPathComponent)
                 BackupPolicy.apply(to: dest)
                 paths.append(relativePath(of: dest))
             } catch {
                 continue
             }
-            // Arquivos entregues por outros apps na pasta Inbox são removidos depois de copiados.
-            let rel = relativePath(of: url)
-            if rel.hasPrefix("Inbox/") { try? fm.removeItem(at: url) }
+            if inbox {
+                try? fm.removeItem(at: url)
+            } else if move {
+                if Self.plainDigest(dest, vault: vault) == SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined(),
+                   Self.deleteOriginal(url) {
+                    continue
+                }
+                importKept.append(url.lastPathComponent)
+            }
         }
         reload()
         return paths.compactMap { item(path: $0) }
+    }
+
+    /// Apaga um arquivo de fora do app (no app Arquivos ou numa nuvem) pelo coordenador de arquivos do iOS.
+    nonisolated static func deleteOriginal(_ url: URL) -> Bool {
+        var coordError: NSError?
+        var ok = false
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forDeleting, error: &coordError) { u in
+            ok = (try? FileManager.default.removeItem(at: u)) != nil
+        }
+        return ok && coordError == nil
     }
 
     /// Registra um arquivo recém-gravado na biblioteca.

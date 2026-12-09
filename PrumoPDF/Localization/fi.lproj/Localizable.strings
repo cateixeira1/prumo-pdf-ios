@@ -11,6 +11,7 @@
 "1 já estava lá." = "1 oli jo siellä.";
 "1 já estava na biblioteca." = "1 oli jo kirjastossa.";
 "1 não foi convertido." = "1 jäi muuntamatta.";
+"1 original não pôde ser apagado e continua onde estava: {}." = "1 alkuperäistä ei voitu poistaa, ja se on yhä paikallaan: {}.";
 "1 parte de {}" = "1 osa: {}";
 "1 por linha" = "1 rivillä";
 "1 página" = "1 sivu";
@@ -54,6 +55,7 @@
 "A cópia com OCR não mantém a assinatura digital; o original continua válido." = "OCR-kopio ei säilytä sähköistä allekirjoitusta; alkuperäinen pysyy voimassa.";
 "A cópia protegida só abre com a senha, em qualquer leitor de PDF (Adobe, Edge, Chrome, iPhone). Usa a criptografia padrão de PDF (AES-256). A senha pode ter letras, números e símbolos; maiúsculas e minúsculas fazem diferença." = "Suojatun kopion voi avata vain salasanalla, missä tahansa PDF-lukijassa (Adobe, Edge, Chrome, iPhone). Se käyttää PDF:n vakiosalausta (AES-256). Salasanassa voi olla kirjaimia, numeroita ja symboleja; isot ja pienet kirjaimet erotellaan.";
 "A cópia protegida só abre com a senha, em qualquer leitor de PDF (iPhone, Adobe, Edge, Chrome). A senha pode ter letras, números e símbolos; maiúsculas e minúsculas fazem diferença." = "Suojattu kopio aukeaa vain salasanalla missä tahansa PDF-lukijassa (iPhone, Adobe, Edge, Chrome). Salasanassa voi olla kirjaimia, numeroita ja symboleja; isoilla ja pienillä kirjaimilla on merkitystä.";
+"A escolha fica guardada; dá para mudar em Ajustes › Importar PDFs." = "Valinta tallennetaan; voit muuttaa sitä kohdassa Asetukset › Tuo PDF:iä.";
 "A estrutura deste PDF não pôde ser lida para assinar." = "Tämän PDF:n rakennetta ei voitu lukea allekirjoittamista varten.";
 "A exclusão só vale depois de tocar em Salvar." = "Poisto tulee voimaan vasta, kun napautat Tallenna.";
 "A mudança vale na próxima vez que você abrir o Prumo." = "Muutos tulee voimaan, kun avaat Prumon seuraavan kerran.";
@@ -113,6 +115,7 @@
 "Antes" = "Ennen";
 "Ao converter fotos em PDF, corrigir páginas curvas" = "Korjaa kaareutuneet sivut, kun valokuvia muunnetaan PDF:ksi";
 "Ao escanear e ao converter fotos: páginas de livros e revistas (curvatura perto da lombada) e papel ondulado ficam com o texto reto, e o OCR acerta mais. Em páginas já retas, deixe desligado: a margem pode ser cortada. Também dá para corrigir um PDF pronto, na tela dele. Usa o modelo UVDoc, no próprio iPhone." = "Skannattaessa ja kuvia muunnettaessa: kirjojen ja lehtien sivut (kaareutuneet selän läheltä) ja aaltoileva paperi saavat suoran tekstin, ja OCR osuu useammin oikeaan. Jos sivut ovat jo suoria, pidä toiminto pois päältä: marginaali voi leikkautua. Voit myös korjata valmiin PDF:n sen näkymässä. Käyttää UVDoc-mallia itse iPhonessa.";
+"Ao importar" = "Tuotaessa";
 "Ao sair do app" = "Kun poistut apista";
 "Apagar a caixa escolhida" = "Poista valittu ruutu";
 "Apagar a caixa escolhida (Delete)" = "Poista valittu ruutu (Delete)";
@@ -225,6 +228,7 @@
 "Cofre ligado: {} PDFs cifrados." = "Holvi päällä: {} PDF:ää salattu.";
 "Com OCR" = "OCR tehty";
 "Com OCR (página com texto)" = "OCR tehty (sivu, jolla on tekstiä)";
+"Com o cofre ligado, mover é o recomendado: o original fora do cofre continua legível por qualquer app." = "Kun holvi on päällä, siirtäminen on suositeltavaa: holvin ulkopuolinen alkuperäinen on yhä minkä tahansa apin luettavissa.";
 "Com o cofre ligado, os PDFs não podem ser levados para outra pasta. Desligue o cofre antes (Ajustes › Cofre) ou mude de pasta sem levar os PDFs." = "Kun holvi on päällä, PDF:iä ei voi siirtää toiseen kansioon. Poista holvi ensin käytöstä (Asetukset › Holvi) tai vaihda kansiota ottamatta PDF:iä mukaan.";
 "Com o cofre, cada PDF da biblioteca fica cifrado (AES-256). Sem a senha, ninguém lê os documentos: nem quem pegar o iPhone desbloqueado, nem quem tiver acesso à pasta ou à conta da nuvem." = "Holvin kanssa jokainen kirjaston PDF salataan (AES-256). Ilman salasanaa kukaan ei voi lukea asiakirjoja: ei avatun iPhonen käsiinsä saanut eikä kukaan, jolla on pääsy kansioon tai pilvitiliin.";
 "Com o cofre, cada PDF da biblioteca fica cifrado (AES-256). Sem a senha, ninguém lê os documentos: nem quem pegar o iPhone desbloqueado, nem quem tiver acesso à pasta ou à conta da nuvem. É o mesmo cofre do Prumo para Windows." = "Holvin kanssa jokainen kirjaston PDF salataan (AES-256). Ilman salasanaa kukaan ei voi lukea asiakirjoja: ei avatun iPhonen käsiinsä saanut eikä kukaan, jolla on pääsy kansioon tai pilvitiliin. Se on sama holvi kuin Prumo for Windowsissa.";
@@ -263,8 +267,10 @@
 "Copiando…" = "Kopioidaan…";
 "Copiar" = "Kopioi";
 "Copiar (Ctrl+C)" = "Kopioi (Ctrl+C)";
+"Copiar (o original fica onde está)" = "Kopioi (alkuperäinen jää paikalleen)";
 "Copiar arquivo" = "Kopioi tiedosto";
 "Copiar os PDFs da nuvem para o iPhone" = "Kopioi PDF:t pilvestä iPhoneen";
+"Copiar para a biblioteca (o original fica onde está)" = "Kopioi kirjastoon (alkuperäinen jää paikalleen)";
 "Copiar todo o texto" = "Kopioi kaikki teksti";
 "Copiar {} arquivos" = "Kopioi {} tiedostoa";
 "Copiar, exportar, Explorador" = "Kopioi, vie, Resurssienhallinta";
@@ -556,6 +562,7 @@
 "Importando…" = "Tuodaan…";
 "Importante: se você esquecer a senha, não há como abrir o PDF, nem pelo Prumo. Guarde a senha num lugar seguro. Evite acentos e “ç” na senha: alguns leitores de PDF não os entendem." = "Tärkeää: jos unohdat salasanan, PDF:ää ei voi avata millään tavalla, ei edes Prumolla. Säilytä salasana turvallisessa paikassa. Vältä salasanassa aksentteja ja erikoismerkkejä: jotkin PDF-lukijat eivät ymmärrä niitä.";
 "Importar" = "Tuo";
+"Importar PDFs" = "Tuo PDF:iä";
 "Importar PDFs (ou arquivos para converter)" = "Tuo PDF:iä (tai muunnettavia tiedostoja)";
 "Importar do computador…" = "Tuo tietokoneelta…";
 "Importar ou converter do app Arquivos" = "Tuo tai muunna Tiedostot-apista";
@@ -629,13 +636,17 @@
 "Motivo (opcional). Ex.: Sou o autor deste documento" = "Syy (valinnainen). Esim.: Olen tämän asiakirjan laatija";
 "Movendo os PDFs…" = "Siirretään PDF:iä…";
 "Mover" = "Siirrä";
+"Mover (apagar o original)" = "Siirrä (poista alkuperäinen)";
 "Mover PDF" = "Siirrä PDF";
 "Mover os PDFs" = "Siirrä PDF:t";
 "Mover os PDFs atuais para lá? Se escolher “Não mover”, os PDFs continuam na pasta antiga e a biblioteca passa a mostrar a nova." = "Siirretäänkö nykyiset PDF:t sinne? Jos valitset ”Älä siirrä”, PDF:t jäävät vanhaan kansioon ja kirjasto näyttää uuden.";
 "Mover ou copiar o PDF?" = "Siirretäänkö vai kopioidaanko PDF?";
 "Mover ou copiar os {} PDFs?" = "Siirretäänkö vai kopioidaanko {} PDF:ää?";
+"Mover ou copiar para a biblioteca?" = "Siirretäänkö vai kopioidaanko kirjastoon?";
+"Mover para a biblioteca (o original é apagado)" = "Siirrä kirjastoon (alkuperäinen poistetaan)";
 "Mover para pasta" = "Siirrä kansioon";
 "Mover {} PDFs" = "Siirrä {} PDF:ää";
+"Mover: o PDF entra na biblioteca e o original é apagado depois de o Prumo conferir a cópia. Assim não ficam duas cópias do documento no iPhone. Se o original estiver no iCloud Drive ou em outra nuvem, ele pode ficar alguns dias em “Apagados Recentemente” (ou na lixeira da nuvem). Alguns apps de nuvem não deixam outros apps apagarem: nesse caso, o original fica onde estava.\n\nCopiar: o original continua onde está." = "Siirrä: PDF lisätään kirjastoon ja alkuperäinen poistetaan, kun Prumo on tarkistanut kopion. Näin iPhoneen ei jää kahta kopiota asiakirjasta. Jos alkuperäinen on iCloud Drivessa tai muussa pilvessä, se voi jäädä muutamaksi päiväksi kohtaan ”Äskettäin poistetut” (tai pilven roskakoriin). Jotkin pilviapit eivät anna muiden appien poistaa tiedostoja: silloin alkuperäinen jää paikalleen.\n\nKopioi: alkuperäinen jää paikalleen.";
 "Movido para {}." = "Siirretty: {}.";
 "Mudar a cor do destaque" = "Vaihda korostusväriä";
 "Mudar a pasta da biblioteca" = "Vaihda kirjaston kansiota";
@@ -970,6 +981,7 @@
 "Pastas" = "Kansiot";
 "Pede a senha" = "Kysyy salasanaa";
 "Pedir {} para abrir" = "Vaadi avattaessa: {}";
+"Perguntar ao importar" = "Kysy tuotaessa";
 "Por exemplo, o nome do cliente ou o número do processo." = "Esimerkiksi asiakkaan nimi tai asian numero.";
 "Por segurança, não há como ver a senha. Dá para desfazer o bloqueio apagando a senha dos ajustes do Prumo: o passo a passo está no LEIA-ME (seção “Esqueci a senha do Prumo”). Os PDFs não são afetados: continuam na pasta da biblioteca, visíveis no Explorador de Arquivos." = "Turvallisuussyistä salasanaa ei voi nähdä. Voit poistaa lukituksen poistamalla salasanan Prumon asetuksista: ohjeet ovat LUE-MINUT-tiedostossa (kohta ”Unohdin Prumon salasanan”). PDF:iin se ei vaikuta: ne pysyvät kirjaston kansiossa ja näkyvät Resurssienhallinnassa.";
 "Posição" = "Sijainti";
@@ -1302,6 +1314,7 @@
 "{} já estavam lá." = "{} oli jo siellä.";
 "{} já estavam na biblioteca." = "{} oli jo kirjastossa.";
 "{} não foram convertidos." = "{} jäi muuntamatta.";
+"{} originais não puderam ser apagados e continuam onde estavam." = "{} alkuperäistä ei voitu poistaa, ja ne ovat yhä paikallaan.";
 "{} partes de {}" = "{} osaa: {}";
 "{} partes: {} páginas" = "{} osaa: {} sivua";
 "{} pt" = "{} pt";

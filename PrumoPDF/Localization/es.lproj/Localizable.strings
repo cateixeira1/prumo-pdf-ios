@@ -11,6 +11,7 @@
 "1 já estava lá." = "1 ya estaba allí.";
 "1 já estava na biblioteca." = "1 ya estaba en la biblioteca.";
 "1 não foi convertido." = "1 no se convirtió.";
+"1 original não pôde ser apagado e continua onde estava: {}." = "1 original no se pudo borrar y sigue donde estaba: {}.";
 "1 parte de {}" = "1 parte de {}";
 "1 por linha" = "1 por fila";
 "1 página" = "1 página";
@@ -54,6 +55,7 @@
 "A cópia com OCR não mantém a assinatura digital; o original continua válido." = "La copia con OCR no conserva la firma digital; el original sigue siendo válido.";
 "A cópia protegida só abre com a senha, em qualquer leitor de PDF (Adobe, Edge, Chrome, iPhone). Usa a criptografia padrão de PDF (AES-256). A senha pode ter letras, números e símbolos; maiúsculas e minúsculas fazem diferença." = "La copia protegida solo se abre con la contraseña, en cualquier lector de PDF (Adobe, Edge, Chrome, iPhone). Usa el cifrado estándar de PDF (AES-256). La contraseña puede tener letras, números y símbolos; las mayúsculas y minúsculas cuentan.";
 "A cópia protegida só abre com a senha, em qualquer leitor de PDF (iPhone, Adobe, Edge, Chrome). A senha pode ter letras, números e símbolos; maiúsculas e minúsculas fazem diferença." = "La copia protegida solo se abre con la contraseña, en cualquier lector de PDF (iPhone, Adobe, Edge, Chrome). La contraseña puede tener letras, números y símbolos; distingue mayúsculas de minúsculas.";
+"A escolha fica guardada; dá para mudar em Ajustes › Importar PDFs." = "La elección se guarda; puedes cambiarla en Ajustes › Importar PDF.";
 "A estrutura deste PDF não pôde ser lida para assinar." = "No se pudo leer la estructura de este PDF para firmarlo.";
 "A exclusão só vale depois de tocar em Salvar." = "La eliminación solo se aplica después de tocar Guardar.";
 "A mudança vale na próxima vez que você abrir o Prumo." = "El cambio se aplica la próxima vez que abras Prumo.";
@@ -113,6 +115,7 @@
 "Antes" = "Antes";
 "Ao converter fotos em PDF, corrigir páginas curvas" = "Al convertir fotos en PDF, corregir páginas curvas";
 "Ao escanear e ao converter fotos: páginas de livros e revistas (curvatura perto da lombada) e papel ondulado ficam com o texto reto, e o OCR acerta mais. Em páginas já retas, deixe desligado: a margem pode ser cortada. Também dá para corrigir um PDF pronto, na tela dele. Usa o modelo UVDoc, no próprio iPhone." = "Al escanear y al convertir fotos: las páginas de libros y revistas (curvadas cerca del lomo) y el papel ondulado quedan con el texto recto, y el OCR acierta más. En páginas que ya están rectas, déjalo desactivado: el margen puede recortarse. También puedes corregir un PDF ya hecho, en su pantalla. Usa el modelo UVDoc, en el propio iPhone.";
+"Ao importar" = "Al importar";
 "Ao sair do app" = "Al salir de la app";
 "Apagar a caixa escolhida" = "Eliminar el cuadro seleccionado";
 "Apagar a caixa escolhida (Delete)" = "Eliminar el cuadro seleccionado (Supr)";
@@ -225,6 +228,7 @@
 "Cofre ligado: {} PDFs cifrados." = "Caja fuerte activada: {} PDF cifrados.";
 "Com OCR" = "Con OCR";
 "Com OCR (página com texto)" = "Con OCR (página con texto)";
+"Com o cofre ligado, mover é o recomendado: o original fora do cofre continua legível por qualquer app." = "Con la caja fuerte activada, se recomienda mover: el original fuera de la caja fuerte sigue siendo legible por cualquier app.";
 "Com o cofre ligado, os PDFs não podem ser levados para outra pasta. Desligue o cofre antes (Ajustes › Cofre) ou mude de pasta sem levar os PDFs." = "Con la caja fuerte activada, los PDF no se pueden llevar a otra carpeta. Desactiva antes la caja fuerte (Ajustes › Caja fuerte) o cambia de carpeta sin llevar los PDF.";
 "Com o cofre, cada PDF da biblioteca fica cifrado (AES-256). Sem a senha, ninguém lê os documentos: nem quem pegar o iPhone desbloqueado, nem quem tiver acesso à pasta ou à conta da nuvem." = "Con la caja fuerte, cada PDF de la biblioteca queda cifrado (AES-256). Sin la contraseña, nadie lee los documentos: ni quien tome el iPhone desbloqueado, ni quien tenga acceso a la carpeta o a la cuenta de la nube.";
 "Com o cofre, cada PDF da biblioteca fica cifrado (AES-256). Sem a senha, ninguém lê os documentos: nem quem pegar o iPhone desbloqueado, nem quem tiver acesso à pasta ou à conta da nuvem. É o mesmo cofre do Prumo para Windows." = "Con la caja fuerte, cada PDF de la biblioteca queda cifrado (AES-256). Sin la contraseña, nadie lee los documentos: ni quien tome el iPhone desbloqueado, ni quien tenga acceso a la carpeta o a la cuenta de la nube. Es la misma caja fuerte de Prumo para Windows.";
@@ -263,8 +267,10 @@
 "Copiando…" = "Copiando…";
 "Copiar" = "Copiar";
 "Copiar (Ctrl+C)" = "Copiar (Ctrl+C)";
+"Copiar (o original fica onde está)" = "Copiar (el original se queda donde está)";
 "Copiar arquivo" = "Copiar archivo";
 "Copiar os PDFs da nuvem para o iPhone" = "Copiar los PDF de la nube al iPhone";
+"Copiar para a biblioteca (o original fica onde está)" = "Copiar a la biblioteca (el original se queda donde está)";
 "Copiar todo o texto" = "Copiar todo el texto";
 "Copiar {} arquivos" = "Copiar {} archivos";
 "Copiar, exportar, Explorador" = "Copiar, exportar, Explorador";
@@ -556,6 +562,7 @@
 "Importando…" = "Importando…";
 "Importante: se você esquecer a senha, não há como abrir o PDF, nem pelo Prumo. Guarde a senha num lugar seguro. Evite acentos e “ç” na senha: alguns leitores de PDF não os entendem." = "Importante: si olvidas la contraseña, no hay forma de abrir el PDF, ni siquiera con Prumo. Guarda la contraseña en un lugar seguro. Evita tildes y «ñ» en la contraseña: algunos lectores de PDF no las entienden.";
 "Importar" = "Importar";
+"Importar PDFs" = "Importar PDF";
 "Importar PDFs (ou arquivos para converter)" = "Importar PDF (o archivos para convertir)";
 "Importar do computador…" = "Importar del equipo…";
 "Importar ou converter do app Arquivos" = "Importar o convertir desde la app Archivos";
@@ -629,13 +636,17 @@
 "Motivo (opcional). Ex.: Sou o autor deste documento" = "Motivo (opcional). P. ej.: Soy el autor de este documento";
 "Movendo os PDFs…" = "Moviendo los PDF…";
 "Mover" = "Mover";
+"Mover (apagar o original)" = "Mover (borrar el original)";
 "Mover PDF" = "Mover PDF";
 "Mover os PDFs" = "Mover los PDF";
 "Mover os PDFs atuais para lá? Se escolher “Não mover”, os PDFs continuam na pasta antiga e a biblioteca passa a mostrar a nova." = "¿Mover allí los PDF actuales? Si eliges «No mover», los PDF siguen en la carpeta antigua y la biblioteca pasa a mostrar la nueva.";
 "Mover ou copiar o PDF?" = "¿Mover o copiar el PDF?";
 "Mover ou copiar os {} PDFs?" = "¿Mover o copiar los {} PDF?";
+"Mover ou copiar para a biblioteca?" = "¿Mover o copiar a la biblioteca?";
+"Mover para a biblioteca (o original é apagado)" = "Mover a la biblioteca (el original se borra)";
 "Mover para pasta" = "Mover a una carpeta";
 "Mover {} PDFs" = "Mover {} PDF";
+"Mover: o PDF entra na biblioteca e o original é apagado depois de o Prumo conferir a cópia. Assim não ficam duas cópias do documento no iPhone. Se o original estiver no iCloud Drive ou em outra nuvem, ele pode ficar alguns dias em “Apagados Recentemente” (ou na lixeira da nuvem). Alguns apps de nuvem não deixam outros apps apagarem: nesse caso, o original fica onde estava.\n\nCopiar: o original continua onde está." = "Mover: el PDF entra en la biblioteca y el original se borra después de que Prumo compruebe la copia. Así no quedan dos copias del documento en el iPhone. Si el original está en iCloud Drive o en otra nube, puede quedarse unos días en “Eliminado recientemente” (o en la papelera de la nube). Algunas apps de nube no dejan que otras apps borren archivos: en ese caso, el original se queda donde estaba.\n\nCopiar: el original se queda donde está.";
 "Movido para {}." = "Movido a {}.";
 "Mudar a cor do destaque" = "Cambiar el color del resaltado";
 "Mudar a pasta da biblioteca" = "Cambiar la carpeta de la biblioteca";
@@ -970,6 +981,7 @@
 "Pastas" = "Carpetas";
 "Pede a senha" = "Pide la contraseña";
 "Pedir {} para abrir" = "Pedir {} para abrir";
+"Perguntar ao importar" = "Preguntar al importar";
 "Por exemplo, o nome do cliente ou o número do processo." = "Por ejemplo, el nombre del cliente o el número del expediente.";
 "Por segurança, não há como ver a senha. Dá para desfazer o bloqueio apagando a senha dos ajustes do Prumo: o passo a passo está no LEIA-ME (seção “Esqueci a senha do Prumo”). Os PDFs não são afetados: continuam na pasta da biblioteca, visíveis no Explorador de Arquivos." = "Por seguridad, no hay forma de ver la contraseña. Puedes quitar el bloqueo borrando la contraseña de los ajustes de Prumo: el paso a paso está en el LÉEME (sección «Olvidé la contraseña de Prumo»). Los PDF no se ven afectados: siguen en la carpeta de la biblioteca, visibles en el Explorador de archivos.";
 "Posição" = "Posición";
@@ -1302,6 +1314,7 @@
 "{} já estavam lá." = "{} ya estaban allí.";
 "{} já estavam na biblioteca." = "{} ya estaban en la biblioteca.";
 "{} não foram convertidos." = "{} no se convirtieron.";
+"{} originais não puderam ser apagados e continuam onde estavam." = "{} originales no se pudieron borrar y siguen donde estaban.";
 "{} partes de {}" = "{} partes de {}";
 "{} partes: {} páginas" = "{} partes: {} páginas";
 "{} pt" = "{} pt";

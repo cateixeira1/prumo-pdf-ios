@@ -242,6 +242,7 @@ struct SettingsScreen: View {
     @AppStorage("lastBackup") private var lastBackup: Double = 0
     @AppStorage(AppSettings.dewarpPhotosKey) private var dewarpPhotos = false
     @AppStorage(AppLock.enabledKey) private var lockEnabled = false
+    @AppStorage(AppSettings.importModeKey) private var importMode = ""
     @State private var lockToggle = false
     @State private var exportDocument: LibraryFolderDocument?
 
@@ -331,6 +332,22 @@ struct SettingsScreen: View {
                             .buttonStyle(.bordered)
                     }
                     .font(.system(size: 15, weight: .semibold))
+                }
+            }
+            SectionTitle(text: L("Importar PDFs"))
+            TileCard {
+                VStack(alignment: .leading, spacing: 8) {
+                    Picker(selection: $importMode) {
+                        Text("Perguntar ao importar").tag("")
+                        Text("Mover para a biblioteca (o original é apagado)").tag("move")
+                        Text("Copiar para a biblioteca (o original fica onde está)").tag("copy")
+                    } label: {
+                        Text("Ao importar").font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
+                    }
+                    .pickerStyle(.menu)
+                    Text(verbatim: ImportChoiceText.explanation)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
             SectionTitle(text: L("Fotos e páginas escaneadas"))

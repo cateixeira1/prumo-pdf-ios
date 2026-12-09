@@ -62,6 +62,8 @@ final class AppFlow: ObservableObject {
     @Published var pendingConversion: PendingConversion?
     @Published var toastMessage: ToastMessage?
     @Published var busyMessage: String?
+    /// PDF aberto por outro app ("Abrir em…") esperando a escolha entre mover e copiar (ver importPDFs).
+    @Published var incomingAsk: PendingImport?
     /// PDFs já escolhidos ao abrir "Combinar" a partir de uma seleção.
     var mergePreselection: [String] = []
     /// Pasta recém-criada: ao abrir, já mostra "Adicionar PDFs".
@@ -193,13 +195,42 @@ final class AppFlow: ObservableObject {
     // MARK: - Arquivos vindos de outros apps
 
     func handleIncoming(url: URL, library: Library = .shared) {
-        let imported = library.importFiles([url])
-        if let first = imported.first {
-            popToRoot()
-            open(.document(first.id))
-            toast(LF("PDF importado: {}", first.name))
-        } else {
-            toast(L("Não foi possível importar o arquivo."))
+        importPDFs([url], library: library, ask: { [weak self] in self?.incomingAsk = $0 }) { [weak self] imported in
+            guard let self else { return }
+            if let first = imported.first {
+                self.popToRoot()
+                self.open(.document(first.id))
+                self.toast(LF("PDF importado: {}", first.name))
+            } else if library.relativePath(of: url).hasPrefix("Inbox/") {
+                try? FileManager.default.removeItem(at: url)       // cancelou: a cópia que o outro app entregou some
+            }
+        }
+    }
+
+    // MARK: - Mover ou copiar ao importar (1.17.0, como no Windows 1.22.0)
+
+    /// Importa PDFs de fora do app. Na primeira vez pergunta (pelo `ask`, que mostra ImportChoiceDialog) se o
+    /// original é movido (apagado depois de a cópia ser conferida) ou copiado, e guarda a escolha.
+    func importPDFs(_ urls: [URL], into folder: String = "", library: Library = .shared,
+                    ask: @escaping (PendingImport) -> Void, done: @escaping ([PDFItem]) -> Void) {
+        let run: (Bool) -> Void = { [weak self] move in
+            let items = library.importFiles(urls, into: folder, move: move)
+            let kept = library.importKept
+            if !kept.isEmpty {
+                self?.toast(LN(kept.count, "1 original não pôde ser apagado e continua onde estava: {}.",
+                               "{} originais não puderam ser apagados e continuam onde estavam.", kept[0]))
+            }
+            done(items)
+        }
+        switch AppSettings.importMode {
+        case "move": run(true)
+        case "copy": run(false)
+        default:
+            ask(PendingImport(vaultOn: library.vault != nil) { choice in
+                guard let choice else { done([]); return }
+                AppSettings.importMode = choice ? "move" : "copy"
+                run(choice)
+            })
         }
     }
 
@@ -288,4 +319,40 @@ final class AppFlow: ObservableObject {
         }
         return items
     }
+}
+
+/// Importação esperando a escolha entre mover e copiar.
+struct PendingImport: Identifiable {
+    let id = UUID()
+    let vaultOn: Bool
+    /// true: mover; false: copiar; nil: cancelou.
+    let resolve: (Bool?) -> Void
+}
+
+enum ImportChoiceText {
+    static var explanation: String { L("Mover: o PDF entra na biblioteca e o original é apagado depois de o Prumo conferir a cópia. Assim não ficam duas cópias do documento no iPhone. Se o original estiver no iCloud Drive ou em outra nuvem, ele pode ficar alguns dias em “Apagados Recentemente” (ou na lixeira da nuvem). Alguns apps de nuvem não deixam outros apps apagarem: nesse caso, o original fica onde estava.\n\nCopiar: o original continua onde está.") }
+}
+
+/// A pergunta da primeira importação. Cada tela que importa tem a sua (uma folha aberta esconde a tela de baixo).
+struct ImportChoiceDialog: ViewModifier {
+    @Binding var pending: PendingImport?
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(L("Mover ou copiar para a biblioteca?"),
+                                   isPresented: Binding(get: { pending != nil },
+                                                        set: { if !$0, let p = pending { pending = nil; p.resolve(nil) } }),
+                                   titleVisibility: .visible, presenting: pending) { p in
+            Button(L("Mover (apagar o original)")) { pending = nil; p.resolve(true) }
+            Button(L("Copiar (o original fica onde está)")) { pending = nil; p.resolve(false) }
+            Button(L("Cancelar"), role: .cancel) { pending = nil; p.resolve(nil) }
+        } message: { p in
+            Text(verbatim: sentences(ImportChoiceText.explanation,
+                                     p.vaultOn ? L("Com o cofre ligado, mover é o recomendado: o original fora do cofre continua legível por qualquer app.") : "",
+                                     L("A escolha fica guardada; dá para mudar em Ajustes › Importar PDFs.")))
+        }
+    }
+}
+
+extension View {
+    func importChoice(_ pending: Binding<PendingImport?>) -> some View { modifier(ImportChoiceDialog(pending: pending)) }
 }

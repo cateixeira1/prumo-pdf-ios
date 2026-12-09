@@ -13,6 +13,13 @@ enum AppSettings {
         UserDefaults.standard.object(forKey: includeInBackupKey) as? Bool ?? true
     }
 
+    /// Ao importar PDFs: "move" (o original é apagado depois de a cópia ser conferida), "copy" ou "" (perguntar).
+    static let importModeKey = "importMode"
+    static var importMode: String {
+        get { UserDefaults.standard.string(forKey: importModeKey) ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: importModeKey) }
+    }
+
     static var ocrLanguages: [String] {
         OCRLanguage.visionCodes(stored: UserDefaults.standard.string(forKey: ocrLanguageKey))
     }

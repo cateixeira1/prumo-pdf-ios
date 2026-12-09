@@ -26,6 +26,7 @@ struct DocumentGridScreen: View {
     @State private var selected: [String] = []    // na ordem em que foram tocados
     @State private var sort: DocSort = .recent
     @State private var showImporter = false
+    @State private var importAsk: PendingImport?
     @State private var showAddPDFs = false
 
     private var folderPath: String? {
@@ -141,9 +142,11 @@ struct DocumentGridScreen: View {
             if !others.isEmpty { flow.startConversion(others, folder: folderPath ?? "") }
             let urls = all.filter { Converter.kind(of: $0) == .pdf }
             guard !urls.isEmpty else { return }
-            let imported = library.importFiles(urls, into: folderPath ?? "")
-            if !imported.isEmpty { flow.toast(LN(imported.count, "1 PDF importado.", "{} PDFs importados.")) }
+            flow.importPDFs(urls, into: folderPath ?? "", library: library, ask: { importAsk = $0 }) { imported in
+                if !imported.isEmpty { flow.toast(LN(imported.count, "1 PDF importado.", "{} PDFs importados.")) }
+            }
         }
+        .importChoice($importAsk)
     }
 
     @ToolbarContentBuilder
@@ -306,6 +309,7 @@ struct DocumentChooser: View {
     @State private var selected: [String] = []
     @State private var origin: ChooserOrigin = .list(.all)
     @State private var showImporter = false
+    @State private var importAsk: PendingImport?
 
     private var pool: [PDFItem] {
         var base: [PDFItem]
@@ -404,19 +408,25 @@ struct DocumentChooser: View {
             guard case .success(let all) = result else { return }
             let pdfs = all.filter { Converter.kind(of: $0) == .pdf }
             let others = all.filter { Converter.kind(of: $0) != .pdf }
-            let imported = library.importFiles(pdfs, into: importFolder)
-            if others.isEmpty {
-                if imported.isEmpty { flow.toast(L("Não foi possível importar o arquivo.")) } else { onDone(imported) }
-                return
+            let finish: ([PDFItem]) -> Void = { imported in
+                if others.isEmpty {
+                    if !imported.isEmpty { onDone(imported) }
+                    else if !pdfs.isEmpty, !AppSettings.importMode.isEmpty { flow.toast(L("Não foi possível importar o arquivo.")) }
+                    return
+                }
+                // O que não é PDF vira PDF antes de seguir (cada arquivo vira um PDF).
+                let local = flow.copyForConversion(others)
+                Task {
+                    let converted = await flow.runConversion(local, folder: importFolder, combine: false, askOCR: false)
+                    let all = imported + converted
+                    if !all.isEmpty { onDone(all) }
+                }
             }
-            // O que não é PDF vira PDF antes de seguir (cada arquivo vira um PDF).
-            let local = flow.copyForConversion(others)
-            Task {
-                let converted = await flow.runConversion(local, folder: importFolder, combine: false, askOCR: false)
-                let all = imported + converted
-                if !all.isEmpty { onDone(all) }
+            if pdfs.isEmpty { finish([]) } else {
+                flow.importPDFs(pdfs, into: importFolder, library: library, ask: { importAsk = $0 }, done: finish)
             }
         }
+        .importChoice($importAsk)
         .onAppear { if selected.isEmpty { selected = initialSelection } }
     }
 }

@@ -11,6 +11,7 @@
 "1 já estava lá." = "1 fanns redan där.";
 "1 já estava na biblioteca." = "1 fanns redan i biblioteket.";
 "1 não foi convertido." = "1 konverterades inte.";
+"1 original não pôde ser apagado e continua onde estava: {}." = "1 original kunde inte raderas och ligger kvar där den var: {}.";
 "1 parte de {}" = "1 del med {}";
 "1 por linha" = "1 per rad";
 "1 página" = "1 sida";
@@ -54,6 +55,7 @@
 "A cópia com OCR não mantém a assinatura digital; o original continua válido." = "Kopian med OCR behåller inte den digitala signaturen; originalet är fortfarande giltigt.";
 "A cópia protegida só abre com a senha, em qualquer leitor de PDF (Adobe, Edge, Chrome, iPhone). Usa a criptografia padrão de PDF (AES-256). A senha pode ter letras, números e símbolos; maiúsculas e minúsculas fazem diferença." = "Den skyddade kopian kan bara öppnas med lösenordet, i vilken PDF-läsare som helst (Adobe, Edge, Chrome, iPhone). Den använder standardkrypteringen för PDF (AES-256). Lösenordet kan innehålla bokstäver, siffror och symboler; stora och små bokstäver skiljs åt.";
 "A cópia protegida só abre com a senha, em qualquer leitor de PDF (iPhone, Adobe, Edge, Chrome). A senha pode ter letras, números e símbolos; maiúsculas e minúsculas fazem diferença." = "Den skyddade kopian öppnas bara med lösenordet, i vilken PDF-läsare som helst (iPhone, Adobe, Edge, Chrome). Lösenordet kan innehålla bokstäver, siffror och symboler; versaler och gemener spelar roll.";
+"A escolha fica guardada; dá para mudar em Ajustes › Importar PDFs." = "Valet sparas; du kan ändra det i Inställningar › Importera PDF-filer.";
 "A estrutura deste PDF não pôde ser lida para assinar." = "Strukturen i den här PDF:en kunde inte läsas för signering.";
 "A exclusão só vale depois de tocar em Salvar." = "Borttagningen gäller först när du trycker på Spara.";
 "A mudança vale na próxima vez que você abrir o Prumo." = "Ändringen gäller nästa gång du öppnar Prumo.";
@@ -113,6 +115,7 @@
 "Antes" = "Före";
 "Ao converter fotos em PDF, corrigir páginas curvas" = "Korrigera böjda sidor när foton konverteras till PDF";
 "Ao escanear e ao converter fotos: páginas de livros e revistas (curvatura perto da lombada) e papel ondulado ficam com o texto reto, e o OCR acerta mais. Em páginas já retas, deixe desligado: a margem pode ser cortada. Também dá para corrigir um PDF pronto, na tela dele. Usa o modelo UVDoc, no próprio iPhone." = "Vid skanning och konvertering av foton: sidor i böcker och tidningar (böjda nära ryggen) och vågigt papper får rak text, och OCR blir mer exakt. På sidor som redan är raka, låt det vara avstängt: marginalen kan skäras bort. Du kan också räta upp en färdig PDF på dess skärm. Använder modellen UVDoc, på själva iPhonen.";
+"Ao importar" = "Vid import";
 "Ao sair do app" = "När du lämnar appen";
 "Apagar a caixa escolhida" = "Ta bort den markerade rutan";
 "Apagar a caixa escolhida (Delete)" = "Ta bort den markerade rutan (Delete)";
@@ -225,6 +228,7 @@
 "Cofre ligado: {} PDFs cifrados." = "Valv på: {} PDF-filer krypterade.";
 "Com OCR" = "Med OCR";
 "Com OCR (página com texto)" = "Med OCR (sida med text)";
+"Com o cofre ligado, mover é o recomendado: o original fora do cofre continua legível por qualquer app." = "När valvet är på rekommenderas att flytta: originalet utanför valvet kan fortfarande läsas av alla appar.";
 "Com o cofre ligado, os PDFs não podem ser levados para outra pasta. Desligue o cofre antes (Ajustes › Cofre) ou mude de pasta sem levar os PDFs." = "När valvet är på kan PDF-filerna inte flyttas till en annan mapp. Stäng av valvet först (Inställningar › Valv) eller byt mapp utan att ta med PDF-filerna.";
 "Com o cofre, cada PDF da biblioteca fica cifrado (AES-256). Sem a senha, ninguém lê os documentos: nem quem pegar o iPhone desbloqueado, nem quem tiver acesso à pasta ou à conta da nuvem." = "Med valvet krypteras varje PDF i biblioteket (AES-256). Utan lösenordet kan ingen läsa dokumenten: varken någon som får tag i den upplåsta iPhonen eller någon med åtkomst till mappen eller molnkontot.";
 "Com o cofre, cada PDF da biblioteca fica cifrado (AES-256). Sem a senha, ninguém lê os documentos: nem quem pegar o iPhone desbloqueado, nem quem tiver acesso à pasta ou à conta da nuvem. É o mesmo cofre do Prumo para Windows." = "Med valvet krypteras varje PDF i biblioteket (AES-256). Utan lösenordet kan ingen läsa dokumenten: varken någon som får tag i den upplåsta iPhonen eller någon med åtkomst till mappen eller molnkontot. Det är samma valv som i Prumo för Windows.";
@@ -263,8 +267,10 @@
 "Copiando…" = "Kopierar …";
 "Copiar" = "Kopiera";
 "Copiar (Ctrl+C)" = "Kopiera (Ctrl+C)";
+"Copiar (o original fica onde está)" = "Kopiera (originalet ligger kvar där det är)";
 "Copiar arquivo" = "Kopiera fil";
 "Copiar os PDFs da nuvem para o iPhone" = "Kopiera PDF:erna från molnet till iPhonen";
+"Copiar para a biblioteca (o original fica onde está)" = "Kopiera till biblioteket (originalet ligger kvar där det är)";
 "Copiar todo o texto" = "Kopiera all text";
 "Copiar {} arquivos" = "Kopiera {} filer";
 "Copiar, exportar, Explorador" = "Kopiera, exportera, Utforskaren";
@@ -556,6 +562,7 @@
 "Importando…" = "Importerar …";
 "Importante: se você esquecer a senha, não há como abrir o PDF, nem pelo Prumo. Guarde a senha num lugar seguro. Evite acentos e “ç” na senha: alguns leitores de PDF não os entendem." = "Viktigt: om du glömmer lösenordet går det inte att öppna PDF:en, inte ens i Prumo. Förvara lösenordet på ett säkert ställe. Undvik accenter och specialtecken i lösenordet: vissa PDF-läsare förstår dem inte.";
 "Importar" = "Importera";
+"Importar PDFs" = "Importera PDF-filer";
 "Importar PDFs (ou arquivos para converter)" = "Importera PDF:er (eller filer att konvertera)";
 "Importar do computador…" = "Importera från datorn …";
 "Importar ou converter do app Arquivos" = "Importera eller konvertera från appen Filer";
@@ -629,13 +636,17 @@
 "Motivo (opcional). Ex.: Sou o autor deste documento" = "Anledning (valfritt). T.ex.: Jag är författaren till det här dokumentet";
 "Movendo os PDFs…" = "Flyttar PDF:erna …";
 "Mover" = "Flytta";
+"Mover (apagar o original)" = "Flytta (radera originalet)";
 "Mover PDF" = "Flytta PDF";
 "Mover os PDFs" = "Flytta PDF:erna";
 "Mover os PDFs atuais para lá? Se escolher “Não mover”, os PDFs continuam na pasta antiga e a biblioteca passa a mostrar a nova." = "Flytta de nuvarande PDF:erna dit? Om du väljer ”Flytta inte” stannar PDF:erna i den gamla mappen och biblioteket visar den nya.";
 "Mover ou copiar o PDF?" = "Flytta eller kopiera PDF:en?";
 "Mover ou copiar os {} PDFs?" = "Flytta eller kopiera de {} PDF:erna?";
+"Mover ou copiar para a biblioteca?" = "Flytta eller kopiera till biblioteket?";
+"Mover para a biblioteca (o original é apagado)" = "Flytta till biblioteket (originalet raderas)";
 "Mover para pasta" = "Flytta till mapp";
 "Mover {} PDFs" = "Flytta {} PDF:er";
+"Mover: o PDF entra na biblioteca e o original é apagado depois de o Prumo conferir a cópia. Assim não ficam duas cópias do documento no iPhone. Se o original estiver no iCloud Drive ou em outra nuvem, ele pode ficar alguns dias em “Apagados Recentemente” (ou na lixeira da nuvem). Alguns apps de nuvem não deixam outros apps apagarem: nesse caso, o original fica onde estava.\n\nCopiar: o original continua onde está." = "Flytta: PDF-filen läggs i biblioteket och originalet raderas efter att Prumo har kontrollerat kopian. Då finns det inte två kopior av dokumentet på iPhonen. Om originalet ligger i iCloud Drive eller ett annat moln kan det ligga kvar några dagar i ”Nyligen raderade” (eller i molnets papperskorg). Vissa molnappar låter inte andra appar radera filer: då ligger originalet kvar där det var.\n\nKopiera: originalet ligger kvar där det är.";
 "Movido para {}." = "Flyttad till {}.";
 "Mudar a cor do destaque" = "Ändra överstrykningsfärgen";
 "Mudar a pasta da biblioteca" = "Byt biblioteksmapp";
@@ -970,6 +981,7 @@
 "Pastas" = "Mappar";
 "Pede a senha" = "Frågar efter lösenordet";
 "Pedir {} para abrir" = "Kräv {} för att öppna";
+"Perguntar ao importar" = "Fråga vid import";
 "Por exemplo, o nome do cliente ou o número do processo." = "Till exempel klientens namn eller ärendenumret.";
 "Por segurança, não há como ver a senha. Dá para desfazer o bloqueio apagando a senha dos ajustes do Prumo: o passo a passo está no LEIA-ME (seção “Esqueci a senha do Prumo”). Os PDFs não são afetados: continuam na pasta da biblioteca, visíveis no Explorador de Arquivos." = "Av säkerhetsskäl går det inte att se lösenordet. Du kan ta bort låset genom att radera lösenordet ur Prumos inställningar: stegen finns i LÄS-MIG-filen (avsnittet ”Jag har glömt lösenordet till Prumo”). PDF:erna påverkas inte: de ligger kvar i biblioteksmappen, synliga i Utforskaren.";
 "Posição" = "Position";
@@ -1302,6 +1314,7 @@
 "{} já estavam lá." = "{} fanns redan där.";
 "{} já estavam na biblioteca." = "{} fanns redan i biblioteket.";
 "{} não foram convertidos." = "{} konverterades inte.";
+"{} originais não puderam ser apagados e continuam onde estavam." = "{} original kunde inte raderas och ligger kvar där de var.";
 "{} partes de {}" = "{} delar med {}";
 "{} partes: {} páginas" = "{} delar: {} sidor";
 "{} pt" = "{} pt";
