@@ -731,13 +731,16 @@ struct ProtectSheet: View {
     @State private var deleteOriginal = true
     @State private var showPassword = false
 
+    /// 1.17.1 (auditoria de segurança): as mesmas regras do Windows (app/passwords.py, 1.17.0) e do cofre. O PDF
+    /// protegido sai do aparelho, e quem o recebe pode testar senhas fora do Prumo, em grande volume; antes,
+    /// 4 caracteres bastavam aqui.
     private var problem: String? {
-        if !pw1.isEmpty && pw1.count < 4 { return L("Use pelo menos 4 caracteres.") }
+        if !pw1.isEmpty, let p = VaultPassword.problem(pw1) { return p }
         if !pw2.isEmpty && pw1 != pw2 { return L("As senhas não são iguais.") }
         return nil
     }
 
-    private var ready: Bool { pw1.count >= 4 && pw1 == pw2 }
+    private var ready: Bool { VaultPassword.problem(pw1) == nil && pw1 == pw2 }
 
     /// O que acontece com o original sem senha (e o aviso da lixeira da nuvem).
     private var originalNote: String {
@@ -774,6 +777,13 @@ struct ProtectSheet: View {
                         .keyboardType(.asciiCapable)
                         Toggle("Mostrar a senha", isOn: $showPassword)
                             .font(.system(size: 15))
+                        Button("Gerar senha") {
+                            let g = VaultPassword.generate()
+                            pw1 = g
+                            pw2 = g
+                            showPassword = true
+                        }
+                        .font(.system(size: 14, weight: .semibold))
                         Text(PasswordStrength.label(pw1))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(PasswordStrength.color(pw1))
