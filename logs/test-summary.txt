@@ -1,0 +1,148 @@
+Test Case '-[PrumoPDFTests.CompressTests testHighlightsAreKept]' passed (0.514 seconds).
+Test Case '-[PrumoPDFTests.CompressTests testLibraryCreatesCopyAndKeepsOriginal]' passed (13.550 seconds).
+Test Case '-[PrumoPDFTests.CompressTests testPasswordPDFIsRefused]' passed (0.056 seconds).
+Tamanho: original 4251529, média 2531696, alta 978452
+Test Case '-[PrumoPDFTests.CompressTests testScanMediumAndHigh]' passed (19.101 seconds).
+Test Case '-[PrumoPDFTests.CompressTests testTextIsKept]' passed (0.087 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 33.309 (33.322) seconds
+Test Case '-[PrumoPDFTests.ConverterTests testHTMLAndRTF]' passed (3.427 seconds).
+Test Case '-[PrumoPDFTests.ConverterTests testImagesCombinedA4WithOrientation]' passed (0.473 seconds).
+Test Case '-[PrumoPDFTests.ConverterTests testImagesOnePDFEach]' passed (0.079 seconds).
+Test Case '-[PrumoPDFTests.ConverterTests testKinds]' passed (0.005 seconds).
+Test Case '-[PrumoPDFTests.ConverterTests testLongTextPaginatesA4]' passed (0.419 seconds).
+Test Case '-[PrumoPDFTests.ConverterTests testMultipageTIFF]' passed (0.258 seconds).
+Test Case '-[PrumoPDFTests.ConverterTests testSavedConversionGoesToLibraryAndPendingOCR]' passed (0.338 seconds).
+Test Case '-[PrumoPDFTests.ConverterTests testWebRendererIsLockedDown]' passed (0.125 seconds).
+Test Case '-[PrumoPDFTests.ConverterTests testWordDocument]' passed (12.027 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 17.153 (17.174) seconds
+Test Case '-[PrumoPDFTests.DewarpTests testCurvedPageReadsBetterAfterCorrection]' passed (116.660 seconds).
+Test Case '-[PrumoPDFTests.DewarpTests testDewarpPDFKeepsOtherPages]' passed (162.363 seconds).
+Test Case '-[PrumoPDFTests.DewarpTests testModelIsBundledAndPredictsGrid]' passed (4.294 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 283.316 (283.323) seconds
+Test Case '-[PrumoPDFTests.FormTests testBoxesMadeOnWindowsAreReadAndConverted]' passed (0.171 seconds).
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/DV", "/F", "/FT", "/Ff", "/MK", "/Rect", "/Subtype", "/T", "/V"] valor=Maria Ação autor=-
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/DV", "/F", "/FT", "/Ff", "/MK", "/Rect", "/Subtype", "/T", "/V"] valor= autor=-
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/DV", "/F", "/FT", "/Ff", "/MK", "/MaxLen", "/Rect", "/Subtype", "/T", "/V"] valor= autor=-
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/DV", "/F", "/FT", "/Ff", "/MK", "/Q", "/Rect", "/Subtype", "/T", "/V"] valor= autor=-
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/F", "/FT", "/Ff", "/MK", "/Rect", "/Subtype", "/T", "/V"] valor=Yes autor=-
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/F", "/FT", "/Ff", "/MK", "/Rect", "/Subtype", "/T", "/V"] valor=Off autor=-
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/F", "/FT", "/Ff", "/MK", "/Rect", "/Subtype", "/T", "/V"] valor=Off autor=-
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/DV", "/F", "/FT", "/Ff", "/MK", "/Opt", "/Rect", "/Subtype", "/T", "/V"] valor=Rio de Janeiro autor=-
+FORMS-DEBUG página 1 Widget ["/Border", "/DA", "/DV", "/F", "/FT", "/Ff", "/MK", "/Opt", "/Rect", "/Subtype", "/T", "/V"] valor= autor=-
+FORMS-DEBUG página 1 FreeText ["/Border", "/Contents", "/DA", "/DS", "/F", "/M", "/PrumoID", "/PrumoStyle", "/Rect", "/Subtype", "/T"] valor=- autor=Prumo PDF
+FORMS-DEBUG página 1 Ink ["/Border", "/C", "/Contents", "/DA", "/DS", "/F", "/InkList", "/M", "/PrumoID", "/PrumoStyle", "/Rect", "/Subtype", "/T"] valor=- autor=Prumo PDF
+FORMS-DEBUG página 1 Highlight ["/Border", "/C", "/DA", "/F", "/M", "/QuadPoints", "/Rect", "/Subtype", "/T"] valor=- autor=
+FORMS-DEBUG página 2 Widget ["/Border", "/DA", "/DV", "/F", "/FT", "/Ff", "/MK", "/Rect", "/Subtype", "/T", "/V"] valor= autor=-
+FORMS-DEBUG página 2 Ink ["/Border", "/C", "/Contents", "/DA", "/DS", "/F", "/InkList", "/M", "/PrumoID", "/PrumoStyle", "/Rect", "/Subtype", "/T"] valor=- autor=Prumo PDF
+FORMS-DEBUG página 2 Ink ["/Border", "/C", "/Contents", "/DA", "/DS", "/F", "/InkList", "/M", "/PrumoID", "/PrumoStyle", "/Rect", "/Subtype", "/T"] valor=- autor=Prumo PDF
+Test Case '-[PrumoPDFTests.FormTests testFillFieldsAndBoxesThenFinalize]' passed (0.902 seconds).
+Test Case '-[PrumoPDFTests.FormTests testModelEditUndoRedoAndDirty]' passed (0.063 seconds).
+Test Case '-[PrumoPDFTests.FormTests testStyleStringRoundTrip]' passed (0.003 seconds).
+Test Case '-[PrumoPDFTests.FormTests testSuffixInAnyLanguage]' passed (0.014 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.153 (1.157) seconds
+Test Case '-[PrumoPDFTests.I18nTests testCatalogsAreCompleteAndKeepPlaceholders]' passed (1.470 seconds).
+Test Case '-[PrumoPDFTests.I18nTests testCopyNamesAreRecognizedInAnyLanguage]' passed (0.014 seconds).
+Test Case '-[PrumoPDFTests.I18nTests testDocumentLanguageForTextWrittenInPDFs]' passed (0.055 seconds).
+Test Case '-[PrumoPDFTests.I18nTests testEveryLanguageIsInTheApp]' passed (0.187 seconds).
+Test Case '-[PrumoPDFTests.I18nTests testSummaryMadeInAnotherLanguageIsFound]' passed (0.037 seconds).
+Test Case '-[PrumoPDFTests.I18nTests testTemplatesAndPlurals]' passed (0.115 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.877 (1.884) seconds
+Test Case '-[PrumoPDFTests.ImportMoveTests testAsksOnceAndRemembers]' passed (0.068 seconds).
+Test Case '-[PrumoPDFTests.ImportMoveTests testCopyKeepsAndMoveDeletesTheOriginal]' passed (0.183 seconds).
+Test Case '-[PrumoPDFTests.ImportMoveTests testMoveIntoTheVault]' passed (1.275 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 1.525 (1.528) seconds
+Test Case '-[PrumoPDFTests.LibraryTests testBackupFolderAndRestoreWithoutDuplicates]' passed (0.087 seconds).
+Test Case '-[PrumoPDFTests.LibraryTests testBackupPreference]' passed (0.027 seconds).
+Test Case '-[PrumoPDFTests.LibraryTests testCopyIntoFolderKeepsOriginal]' passed (0.043 seconds).
+Test Case '-[PrumoPDFTests.LibraryTests testFavoriteStarFeedsFavoritesList]' passed (2.235 seconds).
+Test Case '-[PrumoPDFTests.LibraryTests testImportFoldersRenameMoveDelete]' passed (0.166 seconds).
+Test Case '-[PrumoPDFTests.LibraryTests testMetadataSurvivesRestart]' passed (0.164 seconds).
+Test Case '-[PrumoPDFTests.LibraryTests testModifyAndUndo]' passed (0.269 seconds).
+Test Case '-[PrumoPDFTests.LibraryTests testSaveNewDocumentAndSplitNames]' passed (0.188 seconds).
+Busca: analisado=true isAnalyzing=false status=Optional(PrumoPDF.TextStatus.digital) texto direto=marcador-a-1 este e um texto digital com bastante conteudo para a pagina 1. marc
+Test Case '-[PrumoPDFTests.LibraryTests testSearchFindsAccentInsensitiveText]' passed (0.146 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 3.325 (4.092) seconds
+Test Case '-[PrumoPDFTests.OCRTests testCancellation]' passed (0.468 seconds).
+Test Case '-[PrumoPDFTests.OCRTests testDigitalOnlyDocumentReportsNothingToDo]' passed (0.021 seconds).
+Test Case '-[PrumoPDFTests.OCRTests testDigitalPagesAreUntouched]' passed (19.360 seconds).
+Texto reconhecido (página 1): excelentissimo senhor doutor juiz de direito a autora propoe a presente acao de indenizacao por danos materiais e morais em face do hospital reu. o prontuario demonstra a demora no diagnostico. valor da causa: r$ 150.000,00 em 12 de marco de 2025.
+Tamanho: original 100768 bytes, com OCR 112976 bytes
+Confiança média: 1.0; revisar: []
+Test Case '-[PrumoPDFTests.OCRTests testScannedPagesGetSearchableText]' passed (53.734 seconds).
+Test Case '-[PrumoPDFTests.OCRTests testScannedPageWithDigitalStampKeepsStampOnce]' passed (9.879 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 83.462 (84.152) seconds
+Test Case '-[PrumoPDFTests.PDFOpsTests testAnalyzerClassifiesPages]' passed (0.088 seconds).
+Test Case '-[PrumoPDFTests.PDFOpsTests testArrangementReorderRotateDelete]' passed (0.023 seconds).
+Test Case '-[PrumoPDFTests.PDFOpsTests testInsertAllAtStartAndEnd]' passed (0.015 seconds).
+Test Case '-[PrumoPDFTests.PDFOpsTests testInsertSelectedPagesAfterPosition]' passed (0.042 seconds).
+Test Case '-[PrumoPDFTests.PDFOpsTests testRemoveKeepsAtLeastOnePage]' passed (0.012 seconds).
+Test Case '-[PrumoPDFTests.PDFOpsTests testSplitAndExtractAndMerge]' passed (0.023 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.203 (0.210) seconds
+Test Case '-[PrumoPDFTests.PageSelectionTests testFormat]' passed (0.006 seconds).
+Test Case '-[PrumoPDFTests.PageSelectionTests testParsesNumbersRangesAndEnd]' passed (0.005 seconds).
+Test Case '-[PrumoPDFTests.PageSelectionTests testRejectsInvalidInput]' passed (0.003 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.014 (0.019) seconds
+Modo leitor, página 1: ["EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO", "A autora propõe a presente ação de indenização por danos materiais e morais em face do hospital réu. O prontuário demonstra a demora no diagnóstico. Valor da causa: R$ 150.000,00 em 12 de março de 2025."]
+Test Case '-[PrumoPDFTests.ReaderTextTests testReaderTextFromOCRResult]' passed (38.278 seconds).
+Test Case '-[PrumoPDFTests.ReaderTextTests testReflowJoinsLinesAndSplitsParagraphs]' passed (0.004 seconds).
+Test Case '-[PrumoPDFTests.ReaderTextTests testReflowWithoutPositions]' passed (0.004 seconds).
+Test Case '-[PrumoPDFTests.ReaderTextTests testScannedPDFWithoutOCRHasNoText]' passed (0.051 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 38.337 (38.342) seconds
+Test Case '-[PrumoPDFTests.ScanServiceTests testDefaultName]' passed (0.004 seconds).
+Tamanho do PDF escaneado de teste: 189372 bytes
+Test Case '-[PrumoPDFTests.ScanServiceTests testMakesOnePagePerImageWithPhotoProportions]' passed (0.088 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.092 (0.095) seconds
+Test Case '-[PrumoPDFTests.SecurityTests testCertificateKeyAccessControl]' passed (0.383 seconds).
+Test Case '-[PrumoPDFTests.SecurityTests testLockedPDFIsRecognized]' passed (0.024 seconds).
+Test Case '-[PrumoPDFTests.SecurityTests testProtectAndUnprotect]' passed (0.475 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.882 (0.887) seconds
+Test Case '-[PrumoPDFTests.SplitPlanTests testEqualParts]' passed (0.004 seconds).
+Test Case '-[PrumoPDFTests.SplitPlanTests testInvalidParts]' passed (0.010 seconds).
+Test Case '-[PrumoPDFTests.SplitPlanTests testRemainderGoesToFirstParts]' passed (0.003 seconds).
+Test Case '-[PrumoPDFTests.SplitPlanTests testSummary]' passed (0.004 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.021 (0.192) seconds
+Test Case '-[PrumoPDFTests.SyncTests testFavoritesAndOCRLinkReachTheOtherDevice]' passed (0.261 seconds).
+Test Case '-[PrumoPDFTests.SyncTests testFileStillOnTheWayKeepsItsEntry]' passed (0.115 seconds).
+Test Case '-[PrumoPDFTests.SyncTests testIdsFromTheSharedFileCannotEscapeThePrumoFolders]' passed (0.038 seconds).
+Test Case '-[PrumoPDFTests.SyncTests testMovingTheLibraryToACloudFolder]' passed (0.204 seconds).
+Test Case '-[PrumoPDFTests.SyncTests testReadsTheListWrittenByWindows]' passed (0.042 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.661 (0.675) seconds
+Test Case '-[PrumoPDFTests.V111Tests testNumberingMovesOffPrintedNumbers]' passed (0.111 seconds).
+Test Case '-[PrumoPDFTests.V111Tests testNumberingOnCleanPagesDoesNotMove]' passed (0.442 seconds).
+Test Case '-[PrumoPDFTests.V111Tests testOCRLanguageSelection]' passed (0.005 seconds).
+Test Case '-[PrumoPDFTests.V111Tests testStampLayoutFitsLongUppercaseName]' passed (0.008 seconds).
+Test Case '-[PrumoPDFTests.V111Tests testTranslationsAreBundled]' passed (0.012 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.578 (0.628) seconds
+Test Case '-[PrumoPDFTests.V116Tests testDocumentDefaultFollowsTheSignedCopy]' passed (0.483 seconds).
+Test Case '-[PrumoPDFTests.V116Tests testLayoutFitsAndNeverCutsTheSerial]' passed (0.058 seconds).
+Test Case '-[PrumoPDFTests.V116Tests testRotatedPagesKeepTheChosenSpot]' passed (0.291 seconds).
+Test Case '-[PrumoPDFTests.V116Tests testSerialAndICPBrasil]' passed (0.259 seconds).
+Test Case '-[PrumoPDFTests.V116Tests testStampGoesWhereChosenWithSerialAndValidar]' passed (0.133 seconds).
+Test Case '-[PrumoPDFTests.V116Tests testSuggestedSpotAvoidsExistingStamps]' passed (0.416 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.639 (1.646) seconds
+Test Case '-[PrumoPDFTests.V18Tests testCropAndRotatePages]' passed (0.016 seconds).
+Test Case '-[PrumoPDFTests.V18Tests testHighlightIsSavedAsStandardAnnotation]' passed (0.020 seconds).
+Test Case '-[PrumoPDFTests.V18Tests testMarginsRoundTripForEveryRotation]' passed (0.003 seconds).
+Test Case '-[PrumoPDFTests.V18Tests testNumberPagesKeepsTextAndHighlights]' passed (0.225 seconds).
+Test Case '-[PrumoPDFTests.V18Tests testPasswordStrength]' passed (0.005 seconds).
+Test Case '-[PrumoPDFTests.V18Tests testSummaryIsCreatedAndExtended]' passed (0.123 seconds).
+Test Case '-[PrumoPDFTests.V18Tests testSummaryTextAndLabels]' passed (0.023 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.416 (0.425) seconds
+Test Case '-[PrumoPDFTests.V19Tests testHighlightFromTextAndPartialUnmark]' passed (0.024 seconds).
+Test Case '-[PrumoPDFTests.V19Tests testHistoryRecordClearsRedo]' passed (0.003 seconds).
+Test Case '-[PrumoPDFTests.V19Tests testImportCertificateAndWrongPassword]' passed (0.097 seconds).
+Test Case '-[PrumoPDFTests.V19Tests testLibrarySignsACopyAndThenInPlace]' passed (0.311 seconds).
+Test Case '-[PrumoPDFTests.V19Tests testProtectionLevelsAndAutomaticLevel]' passed (1.530 seconds).
+Test Case '-[PrumoPDFTests.V19Tests testReaderReturnsToTheSamePageAfterBeingHidden]' passed (1.457 seconds).
+Test Case '-[PrumoPDFTests.V19Tests testSignInvisibleRotatedAndXrefStream]' passed (0.298 seconds).
+Test Case '-[PrumoPDFTests.V19Tests testSignTwiceKeepsTheFirstSignature]' passed (1.144 seconds).
+Test Case '-[PrumoPDFTests.V19Tests testTextModeKnowsWhereEachLetterCameFrom]' passed (0.028 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 4.892 (5.065) seconds
+Test Case '-[PrumoPDFTests.VaultTests testLibraryGoesIntoTheVaultAndBack]' passed (3.302 seconds).
+Test Case '-[PrumoPDFTests.VaultTests testOpensALibraryCreatedOnWindows]' passed (0.506 seconds).
+Test Case '-[PrumoPDFTests.VaultTests testOpensTheWindowsVectorsWithPasswordAndRecovery]' passed (1.203 seconds).
+Test Case '-[PrumoPDFTests.VaultTests testPasswordRulesMatchWindows]' passed (0.006 seconds).
+Test Case '-[PrumoPDFTests.VaultTests testTamperedFileIsRefused]' passed (0.674 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 5.691 (5.700) seconds
+	 Executed 104 tests, with 0 failures (0 unexpected) in 478.545 (480.547) seconds
+	 Executed 104 tests, with 0 failures (0 unexpected) in 478.545 (480.551) seconds

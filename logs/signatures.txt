@@ -1,0 +1,49 @@
+/private/tmp/pyhanko/lib/python3.14/site-packages/pyhanko/sign/signers/pdf_cms.py:20: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import DSAPrivateKey
+StandardDiffPolicy was not designed to support DocMDP level 3 (MDPPerm.ANNOTATE). Unexpected validation results may occur.
+carimbo-giro-0.pdf: 1 assinatura(s)
+  - Assinatura1: ANA ICP DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+carimbo-giro-180.pdf: 1 assinatura(s)
+  - Assinatura1: ANA ICP DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+carimbo-giro-270.pdf: 1 assinatura(s)
+  - Assinatura1: ANA ICP DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+carimbo-giro-90.pdf: 1 assinatura(s)
+  - Assinatura1: ANA ICP DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+carimbo-icp-posicao.pdf: 1 assinatura(s)
+  - Assinatura1: ANA ICP DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+carimbo-padrao-do-documento.pdf: 2 assinatura(s)
+  - Assinatura1: ANA ICP DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_REVISION mudanças=ModificationLevel.FORM_FILLING -> OK
+  - Assinatura2: JOAO DA SILVA | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+carimbo-sem-icp.pdf: 1 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+carimbo-tres-sem-sobrepor.pdf: 3 assinatura(s)
+  - Assinatura1: ANA ICP DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_REVISION mudanças=ModificationLevel.FORM_FILLING -> OK
+  - Assinatura2: JOAO DA SILVA | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_REVISION mudanças=ModificationLevel.FORM_FILLING -> OK
+  - Assinatura3: ANA ICP DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+duas-assinaturas.pdf: 2 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_REVISION mudanças=ModificationLevel.FORM_FILLING -> OK
+  - Assinatura2: JOAO DA SILVA | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+girada.pdf: 1 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+invisivel.pdf: 1 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+nivel-1.pdf: 1 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+nivel-2-duas.pdf: 2 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_REVISION mudanças=ModificationLevel.FORM_FILLING -> OK
+  - Assinatura2: JOAO DA SILVA | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+nivel-2.pdf: 1 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+nivel-3-duas.pdf: 2 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_REVISION mudanças=ModificationLevel.FORM_FILLING -> OK
+  - Assinatura2: JOAO DA SILVA | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+nivel-3.pdf: 1 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+tres-assinaturas.pdf: 3 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_REVISION mudanças=ModificationLevel.FORM_FILLING -> OK
+  - Assinatura2: JOAO DA SILVA | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_REVISION mudanças=ModificationLevel.FORM_FILLING -> OK
+  - Assinatura3: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+uma-assinatura.pdf: 1 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK
+xref-em-fluxo.pdf: 1 assinatura(s)
+  - Assinatura1: MARIA DE TESTE:12345678909 | íntegra=True válida=True confiável=True subfilter=/ETSI.CAdES.detached docmdp_ok=True cobertura=SignatureCoverageLevel.ENTIRE_FILE mudanças=ModificationLevel.NONE -> OK

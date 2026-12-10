@@ -1,0 +1,1 @@
+2026-12-09 23:32:51.272483+0000 PrumoPDF[5553:49713] [ProcessSuspension] 0x1270840c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6665, error: (null)

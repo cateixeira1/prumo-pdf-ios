@@ -1,0 +1,22 @@
+{
+  "check" : "fP8G/vCxbXDkIGWVGw8OnA==",
+  "created" : "2026-12-09T23:34:08Z",
+  "format" : "cofre-prumo",
+  "password" : {
+    "iterations" : 3,
+    "kdf" : "argon2id",
+    "lanes" : 1,
+    "memory_kib" : 65536,
+    "nonce" : "dPKR7IPmndpDnoXL",
+    "salt" : "XSmUn8amS3i7TaEu6ApYBg==",
+    "wrapped" : "CU4FanbsjPaFbS2bCjgUO+LIYyHslTi9oNq/4LYMoFZKCCq+cfeGQI3caICBIdI2"
+  },
+  "recovery" : {
+    "kdf" : "hkdf-sha256",
+    "nonce" : "wvmFFk0d6rTTIbx3",
+    "salt" : "2ksE0w7dugp5BrdzzZvKag==",
+    "wrapped" : "zd9wqrT8yxgraLLSjZ9qoGN8iOigpL0PIokNhFvlEDfQ8LY9C0fwMILWwJFUWI5d"
+  },
+  "vault_id" : "e780b057fd4a46efa9ed3edfc2c78d3a",
+  "version" : 1
+}
