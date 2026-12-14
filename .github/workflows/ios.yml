@@ -45,6 +45,9 @@ jobs:
 
       - name: Compilar e rodar os testes no simulador
         id: test
+        # Limite próprio (abaixo dos 120 min do trabalho): se algo travar, os passos seguintes ainda publicam o
+        # test.log na branch ci-output. Cada teste tem até 10 min (-maximum-test-execution-time-allowance).
+        timeout-minutes: 85
         run: |
           set +e
           mkdir -p "$OUT/signed" "$OUT/compressed" "$OUT/forms" "$OUT/vault" "$OUT/protected"
@@ -57,6 +60,7 @@ jobs:
             -derivedDataPath build \
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 600 \
             OTHER_LDFLAGS="-Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker $PWD/ci/simulator-entitlements.plist" \
             > "$OUT/logs/test.log" 2>&1
           rc=$?
