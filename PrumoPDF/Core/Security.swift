@@ -7,19 +7,45 @@ import SwiftUI
 // MARK: - Senha no PDF
 
 extension Library {
-    /// Cópia do PDF com senha, na criptografia padrão de PDF: abre em qualquer leitor com a senha.
+    /// Cópia do PDF com senha, na criptografia padrão de PDF (AES-256, revisão 6, como no Windows): abre em
+    /// qualquer leitor com a senha. A cifra é feita na memória (PDFEncryption); a cópia sem senha não passa
+    /// pelo disco. Desde a 1.17.2: antes, o PDFKit gravava AES-128.
     func protect(_ item: PDFItem, password: String) throws -> PDFItem {
         guard !password.isEmpty else { throw UserFacingError(L("Digite uma senha.")) }
+        // As regras valem aqui também, não só na tela (12+ caracteres, letras, sem sequências).
+        if let problem = VaultPassword.problem(password) { throw UserFacingError(problem) }
         guard let doc = PDFDocument(url: item.url) else { throw UserFacingError(L("Não foi possível abrir o PDF.")) }
-        if doc.isLocked { throw UserFacingError(L("Este PDF já tem senha.")) }
-        // grava num arquivo temporário do Prumo; adopt põe na biblioteca (cifrado, se o cofre estiver ligado)
-        let tmp = newTempURL()
-        let ok = doc.write(to: tmp, withOptions: [.userPasswordOption: password, .ownerPasswordOption: password])
-        guard ok else {
-            try? FileManager.default.removeItem(at: tmp)
-            throw UserFacingError(L("Não foi possível gravar o PDF protegido."))
+        if doc.isEncrypted || doc.isLocked { throw UserFacingError(L("Este PDF já tem senha.")) }
+        let sealed = try Self.sealed(original: item.url, document: doc, password: password)
+        // save grava direto na biblioteca (cifrado de novo, se o cofre estiver ligado)
+        return try save(newData: sealed, name: LF("{} - protegido", item.name), folder: item.folder)
+    }
+
+    /// O PDF cifrado com AES-256, conferido antes de ser entregue: abre com a senha, não abre sem ela e tem
+    /// as mesmas páginas. Se o arquivo original tiver uma estrutura que o leitor do Prumo não entende, o PDF
+    /// é regravado pelo PDFKit (na memória, sem senha) e cifrado a partir dessa versão. Nunca volta para
+    /// AES-128.
+    nonisolated static func sealed(original url: URL, document doc: PDFDocument, password: String) throws -> Data {
+        let failed = UserFacingError(L("Não foi possível gravar o PDF protegido."))
+        var attempts: [() throws -> Data] = [{ try Data(contentsOf: url) }]
+        attempts.append {
+            guard let rewritten = doc.dataRepresentation() else { throw failed }
+            return rewritten
         }
-        return try adopt(fileAt: tmp, name: LF("{} - protegido", item.name), folder: item.folder)
+        for source in attempts {
+            guard let plain = try? source(),
+                  let sealed = try? PDFEncryption.encrypt(plain, password: password),
+                  check(sealed, password: password, pages: doc.pageCount) else { continue }
+            return sealed
+        }
+        throw failed
+    }
+
+    /// Conferência do PDF cifrado pelo próprio PDFKit (o mesmo leitor do app Arquivos).
+    nonisolated static func check(_ sealed: Data, password: String, pages: Int) -> Bool {
+        guard let doc = PDFDocument(data: sealed), doc.isEncrypted, doc.isLocked else { return false }
+        guard doc.unlock(withPassword: password) else { return false }
+        return doc.pageCount == pages
     }
 
     /// Cópia sem senha (com a senha atual), para fazer OCR, organizar páginas etc.

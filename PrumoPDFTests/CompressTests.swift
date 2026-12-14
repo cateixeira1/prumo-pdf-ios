@@ -149,7 +149,7 @@ final class CompressTests: XCTestCase {
         let src = base.appendingPathComponent("Contrato.pdf")
         _ = TestPDF.digital(pages: 1).write(to: src)
         let item = try XCTUnwrap(library.importFiles([src]).first)
-        let locked = try library.protect(item, password: "Sigilo2026")
+        let locked = try library.protect(item, password: "Sigilo-Ana-2026")
         XCTAssertThrowsError(try PDFCompressor.compress(locked.url, to: base.appendingPathComponent("x.pdf"), level: .medium))
     }
 }

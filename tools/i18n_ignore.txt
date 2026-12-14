@@ -98,3 +98,13 @@ cofre-prumo v1 recuperacao
 cofre-prumo v1 controle
 cofre-prumo v1 {}
 cofre-prumo recuperacao
+# 1.17.2: senha AES-256 (PDFEncryption.swift): estrutura do PDF e mensagens internas (nunca mostradas)
+sem catálogo
+catálogo
+Extensions
+{} 0 obj\n
+xref\n0 {}\n0000000000 65535 f \n
+\nstartxref\n{}\n%%EOF\n
+Standard
+AES-128 ou AES-256
+CCCrypt: {}

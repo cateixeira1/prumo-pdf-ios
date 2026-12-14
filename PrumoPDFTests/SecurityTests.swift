@@ -12,13 +12,13 @@ final class SecurityTests: XCTestCase {
         _ = TestPDF.digital(pages: 3).write(to: src)
         let item = try XCTUnwrap(library.importFiles([src]).first)
 
-        let locked = try library.protect(item, password: "Sigilo2026")
+        let locked = try library.protect(item, password: "Sigilo-Ana-2026")
         XCTAssertEqual(locked.name, "Laudo - protegido")
         let doc = try XCTUnwrap(PDFDocument(url: locked.url))
         XCTAssertTrue(doc.isEncrypted)
         XCTAssertTrue(doc.isLocked, "sem a senha, não abre")
         XCTAssertFalse(doc.unlock(withPassword: "errada"))
-        XCTAssertTrue(doc.unlock(withPassword: "Sigilo2026"))
+        XCTAssertTrue(doc.unlock(withPassword: "Sigilo-Ana-2026"))
         XCTAssertEqual(doc.pageCount, 3)
 
         // Qual criptografia a Apple usou (para registrar com precisão no LEIA-ME).
@@ -31,10 +31,10 @@ final class SecurityTests: XCTestCase {
             print("Criptografia PDFKit: contém \(key)")
         }
 
-        XCTAssertTrue(Library.checkPassword(locked.url, "Sigilo2026"))
-        XCTAssertFalse(Library.checkPassword(locked.url, "sigilo2026"))
+        XCTAssertTrue(Library.checkPassword(locked.url, "Sigilo-Ana-2026"))
+        XCTAssertFalse(Library.checkPassword(locked.url, "sigilo-ana-2026"))
         XCTAssertThrowsError(try library.unprotect(locked, password: "errada"))
-        let plain = try library.unprotect(locked, password: "Sigilo2026")
+        let plain = try library.unprotect(locked, password: "Sigilo-Ana-2026")
         XCTAssertEqual(plain.name, "Laudo (2)", "o nome volta ao original (com número, porque o original ainda existe)")
         let reopened = try XCTUnwrap(PDFDocument(url: plain.url))
         XCTAssertFalse(reopened.isEncrypted)
