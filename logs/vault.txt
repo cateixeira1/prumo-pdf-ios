@@ -1,0 +1,6 @@
+ok Contrato.prumo: 8850 bytes, nome original 'Contrato.pdf'
+ok Laudo.prumo: 9442 bytes, nome original 'Laudo.pdf'
+ok Solto.prumo: 8709 bytes, nome original 'Solto.pdf'
+ok biblioteca.prumo: 3 entradas
+ok arquivo alterado recusado
+OK

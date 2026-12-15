@@ -1,0 +1,3 @@
+protegido-objstm.pdf: OK (1626 bytes)
+protegido-pdfkit.pdf: OK (11241 bytes)
+qpdf: conferido
