@@ -17,4 +17,13 @@ final class V1181Tests: XCTestCase {
         PrivatePasteboard.copy("abc")
         XCTAssertEqual(UIPasteboard.general.string, "abc")
     }
+
+    /// A cópia do sistema é regravada só-local depois, sem laço (a notificação chega durante a gravação).
+    func testSystemCopyIsRewrittenWithoutLoop() {
+        PrivatePasteboard.startGuard()
+        UIPasteboard.general.string = "Laudo — trecho"
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertEqual(UIPasteboard.general.string, "Laudo — trecho")
+        XCTAssertEqual(UIPasteboard.general.numberOfItems, 1)
+    }
 }
