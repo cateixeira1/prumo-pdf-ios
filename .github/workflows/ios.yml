@@ -78,6 +78,19 @@ jobs:
           fi
           echo "test=${{ steps.test.outcome }}" >> "$OUT/STATUS.txt"
 
+      - name: Guardar o registro dos testes (fica mesmo se o trabalho passar do tempo depois)
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: registro-dos-testes
+          path: |
+            ci-output/logs/test.log
+            ci-output/logs/test-summary.txt
+            ci-output/logs/errors.txt
+            ci-output/logs/xcresult-tests.json
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Conferir as assinaturas com o pyHanko
         id: verify
         if: always() && steps.prep.outcome == 'success'
