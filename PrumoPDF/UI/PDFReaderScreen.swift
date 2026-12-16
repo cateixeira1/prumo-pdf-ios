@@ -212,7 +212,7 @@ final class ReaderModel: NSObject, ObservableObject, UIGestureRecognizerDelegate
 
     func copySelection() -> Bool {
         guard let t = pdfView?.currentSelection?.string, !t.isEmpty else { return false }
-        UIPasteboard.general.string = t
+        PrivatePasteboard.copy(t)
         return true
     }
 
@@ -1026,7 +1026,7 @@ struct PDFReaderScreen: View {
             }
             Section {
                 Button {
-                    UIPasteboard.general.string = textModel.document?.plainText ?? ""
+                    PrivatePasteboard.copy(textModel.document?.plainText ?? "")
                     AppFlow.shared.toast(L("Texto copiado."))
                 } label: { Label("Copiar todo o texto", systemImage: "doc.on.doc") }
                 if let text = textModel.document?.plainText {

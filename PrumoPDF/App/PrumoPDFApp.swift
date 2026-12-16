@@ -41,7 +41,10 @@ struct PrumoPDFApp: App {
                 .environmentObject(library)
                 .environmentObject(flow)
                 .environmentObject(jobs)
-                .onAppear { updateCover() }
+                .onAppear {
+                    updateCover()
+                    PrivatePasteboard.startGuard()     // cópias do menu do sistema ficam só neste aparelho
+                }
                 .onChange(of: library.vaultLocked) { _, locked in
                     updateCover()
                     if !locked { flow.processPendingIncoming(library: library) }

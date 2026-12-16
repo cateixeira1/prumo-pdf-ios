@@ -291,7 +291,7 @@ final class TextReaderModel: NSObject, ObservableObject, UITextViewDelegate, UIG
 
     func copySelection() -> Bool {
         guard let tv = textView, tv.selectedRange.length > 0 else { return false }
-        UIPasteboard.general.string = (tv.text as NSString).substring(with: tv.selectedRange)
+        PrivatePasteboard.copy((tv.text as NSString).substring(with: tv.selectedRange))
         return true
     }
 
